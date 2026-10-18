@@ -1,0 +1,88 @@
+id: 1cdf52bd-c169-4f5a-acfe-746be2c4fb59
+name: Office 365 - Inbox rule or mailbox setting forwards mail externally
+description: |
+  After a business-email-compromise the first thing most attackers do is add
+  a forwarding or redirect rule so they keep receiving the victim's mail after
+  the password is reset. This rule inspects the Parameters array on
+  New-InboxRule / Set-InboxRule / Set-Mailbox / UpdateInboxRules operations
+  for ForwardTo, ForwardAsAttachmentTo, RedirectTo, ForwardingSmtpAddress and
+  ForwardingAddress, and alerts when any target is outside the tenant's
+  accepted domains. Internal forwards (for example to a shared mailbox) are
+  returned with ExternalTarget = false so they can be auto-closed by playbook.
+severity: High
+requiredDataConnectors:
+  - connectorId: Office365
+    dataTypes:
+      - OfficeActivity (Exchange)
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Collection
+  - Exfiltration
+relevantTechniques:
+  - T1114
+  - T1114.003
+query: |
+  let AcceptedDomains = dynamic(["example.com", "corp.example.com"]);
+  let ForwardingParams = dynamic(["ForwardTo", "ForwardAsAttachmentTo", "RedirectTo",
+                                  "ForwardingSmtpAddress", "ForwardingAddress"]);
+  OfficeActivity
+  | where OfficeWorkload == "Exchange"
+  | where Operation in ("New-InboxRule", "Set-InboxRule", "Set-Mailbox", "UpdateInboxRules")
+  | where ResultStatus in ("True", "Succeeded", "Success")
+  // Parameters is a JSON array of {Name, Value} objects serialised as a string.
+  | extend Params = parse_json(Parameters)
+  | mv-apply P = Params on (
+        where tostring(P.Name) in~ (ForwardingParams)
+        | summarize ForwardTargets = make_set(tostring(P.Value)))
+  | where array_length(ForwardTargets) > 0
+  | extend ForwardTargetsText = tolower(tostring(ForwardTargets))
+  // "smtp:user@evil.example" and plain addresses both appear; strip the prefix.
+  | extend ForwardTargetsText = replace_string(ForwardTargetsText, "smtp:", "")
+  | extend ExternalTarget = not(ForwardTargetsText has_any (AcceptedDomains))
+                            or ForwardTargetsText has_any ("gmail.com", "outlook.com", "yahoo.com", "proton.me", "protonmail.com")
+  | extend MailboxUPN = iff(isnotempty(MailboxOwnerUPN), MailboxOwnerUPN, UserId)
+  | extend AccountName = tostring(split(UserId, "@")[0]),
+           UPNSuffix = tostring(split(UserId, "@")[1])
+  | project TimeGenerated, Operation, UserId, AccountName, UPNSuffix, MailboxUPN, ClientIP,
+            ForwardTargets, ExternalTarget, OfficeObjectId, Parameters
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: UPNSuffix
+  - entityType: Mailbox
+    fieldMappings:
+      - identifier: MailboxPrimaryAddress
+        columnName: MailboxUPN
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ClientIP
+customDetails:
+  Operation: Operation
+  ForwardTargets: ForwardTargets
+  ExternalTarget: ExternalTarget
+  Mailbox: MailboxUPN
+alertDetailsOverride:
+  alertDisplayNameFormat: "Mail forwarding set on {{MailboxUPN}} -> {{ForwardTargets}} (external: {{ExternalTarget}})"
+  alertDescriptionFormat: "{{UserId}} ran {{Operation}} from {{ClientIP}} configuring forwarding on {{MailboxUPN}} to {{ForwardTargets}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT6H
+    matchingMethod: Selected
+    groupByEntities:
+      - Mailbox
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

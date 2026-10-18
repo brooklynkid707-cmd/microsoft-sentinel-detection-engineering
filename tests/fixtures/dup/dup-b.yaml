@@ -1,0 +1,27 @@
+id: 7b8f3c1a-5555-4e2d-9a3b-0c1d2e3f4a5b
+name: Duplicate B
+description: Second copy of a duplicated id.
+severity: Low
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1110
+query: |
+  SecurityEvent
+  | where EventID == 4625
+  | project TimeGenerated, IpAddress
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IpAddress
+version: 1.0.0
+kind: Scheduled

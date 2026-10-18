@@ -1,0 +1,98 @@
+id: 68593f3f-08b5-444c-92f3-876c01241f3f
+name: Defender for Endpoint - Signed binary proxy execution (LOLBin with remote or script payload)
+description: |
+  Living-off-the-land binaries (mshta, regsvr32, rundll32, certutil, msiexec,
+  wmic, cmstp, installutil, regasm, regsvcs, msbuild, bitsadmin) are signed by
+  Microsoft and allowed by most application-control policies, so attackers
+  use them to fetch and run payloads. The rule requires a payload indicator
+  in the command line - a URL, UNC path, script protocol handler, scrobj.dll,
+  certutil -urlcache/-decode, or wmic process call create - which keeps the
+  signal tight. Benign parents such as the Windows Installer service running
+  msiexec are excluded.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceProcessEvents
+queryFrequency: PT30M
+queryPeriod: PT30M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+  - Execution
+relevantTechniques:
+  - T1218
+  - T1218.005
+  - T1218.010
+  - T1218.011
+query: |
+  let LolBins = dynamic(["mshta.exe", "regsvr32.exe", "rundll32.exe", "certutil.exe", "msiexec.exe",
+                         "wmic.exe", "cmstp.exe", "installutil.exe", "regasm.exe", "regsvcs.exe",
+                         "msbuild.exe", "bitsadmin.exe", "forfiles.exe", "pcalua.exe"]);
+  let PayloadIndicators = dynamic(["http://", "https://", "\\\\", "javascript:", "vbscript:",
+                                   "scrobj.dll", "/i:", "-urlcache", "-decode", "-encode", "/format:",
+                                   "process call create", "RunHTMLApplication", "shell32.dll,Control_RunDLL",
+                                   "/transfer", "ftp://"]);
+  DeviceProcessEvents
+  | where FileName in~ (LolBins)
+  | where ProcessCommandLine has_any (PayloadIndicators)
+  // Windows Installer service launching msiexec for a managed install is routine.
+  | where not(FileName =~ "msiexec.exe" and InitiatingProcessFileName in~ ("msiexec.exe", "svchost.exe", "services.exe"))
+  // rundll32 loading shell32 for Control Panel is routine from explorer.
+  | where not(FileName =~ "rundll32.exe" and ProcessCommandLine has "shell32.dll,Control_RunDLL" and InitiatingProcessFileName =~ "explorer.exe")
+  | extend PayloadHint = case(
+        ProcessCommandLine has_any ("http://", "https://", "ftp://"), "remote URL",
+        ProcessCommandLine has "\\\\", "UNC path",
+        ProcessCommandLine has_any ("javascript:", "vbscript:", "scrobj.dll"), "script protocol / scriptlet",
+        ProcessCommandLine has_any ("-urlcache", "-decode", "-encode"), "certutil download/decode",
+        "other")
+  | project TimeGenerated, DeviceName, DeviceId, AccountName, AccountDomain, FileName, FolderPath,
+            ProcessId, ProcessCommandLine, SHA256, InitiatingProcessFileName,
+            InitiatingProcessCommandLine, PayloadHint, ReportId
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: DeviceName
+      - identifier: AzureID
+        columnName: DeviceId
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: NTDomain
+        columnName: AccountDomain
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: ProcessCommandLine
+      - identifier: ProcessId
+        columnName: ProcessId
+  - entityType: FileHash
+    fieldMappings:
+      - identifier: Value
+        columnName: SHA256
+customDetails:
+  LolBin: FileName
+  PayloadHint: PayloadHint
+  CommandLine: ProcessCommandLine
+  Parent: InitiatingProcessFileName
+alertDetailsOverride:
+  alertDisplayNameFormat: "{{FileName}} proxy execution ({{PayloadHint}}) on {{DeviceName}}"
+  alertDescriptionFormat: "{{AccountName}} ran {{FileName}} on {{DeviceName}}: {{ProcessCommandLine}} (parent {{InitiatingProcessFileName}})."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT2H
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

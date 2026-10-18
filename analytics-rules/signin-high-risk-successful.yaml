@@ -1,0 +1,73 @@
+id: c091d631-7018-42cf-8e5e-884b6e58f83f
+name: Entra ID - Successful sign-in flagged high risk by Identity Protection
+description: |
+  Identity Protection assigns RiskLevelDuringSignIn (leaked credentials,
+  anonymous IP, malware-linked IP, unfamiliar features). When a high-risk
+  sign-in nonetheless *succeeds* it means no Conditional Access policy
+  blocked it or required a password change, so the session must be treated
+  as hostile. The disable-user playbook is wired to this rule: it revokes
+  refresh tokens and disables the account, then posts to the SOC channel.
+  Requires an Entra ID P2 licence for risk fields to be populated.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: PT15M
+queryPeriod: PT15M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+relevantTechniques:
+  - T1078.004
+query: |
+  SigninLogs
+  | where ResultType == "0"
+  | where RiskLevelDuringSignIn == "high" or RiskLevelAggregated == "high"
+  | where RiskState !in ("remediated", "dismissed")
+  | extend AccountName = tostring(split(UserPrincipalName, "@")[0]),
+           UPNSuffix = tostring(split(UserPrincipalName, "@")[1])
+  | extend RiskDetailText = tostring(RiskDetail),
+           RiskEvents = tostring(RiskEventTypes_V2)
+  | project TimeGenerated, UserPrincipalName, AccountName, UPNSuffix, UserId, IPAddress,
+            AppDisplayName, ClientAppUsed, UserAgent, Location,
+            RiskLevelDuringSignIn, RiskLevelAggregated, RiskState, RiskDetailText, RiskEvents,
+            ConditionalAccessStatus
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: UPNSuffix
+      - identifier: AadUserId
+        columnName: UserId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress
+customDetails:
+  RiskLevel: RiskLevelDuringSignIn
+  RiskEvents: RiskEvents
+  RiskState: RiskState
+  App: AppDisplayName
+  CAStatus: ConditionalAccessStatus
+alertDetailsOverride:
+  alertDisplayNameFormat: "High-risk sign-in succeeded: {{UserPrincipalName}} from {{IPAddress}}"
+  alertDescriptionFormat: "{{UserPrincipalName}} signed in to {{AppDisplayName}} from {{IPAddress}} ({{Location}}) with risk level high ({{RiskEvents}}). Conditional Access result: {{ConditionalAccessStatus}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: true
+    lookbackDuration: PT6H
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

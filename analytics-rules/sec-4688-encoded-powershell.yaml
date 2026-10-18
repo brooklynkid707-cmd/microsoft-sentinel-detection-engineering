@@ -1,0 +1,86 @@
+id: 1241f818-e0c3-4542-8217-4099b968b100
+name: Windows - Encoded or download-cradle PowerShell command line (4688)
+description: |
+  Looks at process creation events (4688 with command-line auditing enabled)
+  for PowerShell launched with an -EncodedCommand payload, or with a download
+  cradle (DownloadString / Invoke-Expression / FromBase64String) combined with
+  the usual evasion switches (-nop, -w hidden, -ExecutionPolicy Bypass).
+  Requires "Include command line in process creation events" to be enabled via
+  GPO, otherwise CommandLine is empty and the rule is blind. Known
+  configuration-management agents that legitimately use encoded commands
+  should be added to the exclusion list rather than raising the threshold.
+severity: High
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT15M
+queryPeriod: PT15M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+  - DefenseEvasion
+relevantTechniques:
+  - T1059.001
+  - T1027
+query: |
+  // 4688 = "A new process has been created". Process is the file name of the
+  // new process; CommandLine is only populated when command-line auditing is on.
+  SecurityEvent
+  | where EventID == 4688
+  | where Process in~ ("powershell.exe", "pwsh.exe", "powershell_ise.exe")
+  | where isnotempty(CommandLine)
+  // Base64 payload after any abbreviation of -EncodedCommand ...
+  | where (CommandLine matches regex @"(?i)\s-e(c|n|nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{20,}")
+      // ... or a download cradle paired with evasion switches.
+      or (CommandLine has_any ("DownloadString", "DownloadFile", "Invoke-Expression", "IEX", "FromBase64String", "Net.WebClient")
+          and CommandLine has_any ("-nop", "-noprofile", "-w hidden", "-windowstyle hidden", "bypass", "-noni"))
+  // Exclusions: SCCM / Intune management extension run encoded commands legitimately.
+  | where ParentProcessName !endswith "\\CcmExec.exe"
+  | where ParentProcessName !endswith "\\Microsoft.Management.Services.IntuneWindowsAgent.exe"
+  | project TimeGenerated, Computer, SubjectUserName, SubjectDomainName, Process, NewProcessName,
+            NewProcessId, CommandLine, ParentProcessName, TokenElevationType
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: SubjectUserName
+      - identifier: NTDomain
+        columnName: SubjectDomainName
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: CommandLine
+      - identifier: ProcessId
+        columnName: NewProcessId
+customDetails:
+  CommandLine: CommandLine
+  ParentProcess: ParentProcessName
+  Elevation: TokenElevationType
+alertDetailsOverride:
+  alertDisplayNameFormat: "Suspicious PowerShell on {{Computer}} by {{SubjectUserName}}"
+  alertDescriptionFormat: "{{SubjectUserName}} launched {{Process}} with an encoded or download-cradle command line on {{Computer}}. Parent: {{ParentProcessName}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+      - Account
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.1.0
+kind: Scheduled

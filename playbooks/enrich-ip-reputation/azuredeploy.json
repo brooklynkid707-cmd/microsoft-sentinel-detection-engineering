@@ -1,0 +1,321 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "title": "Enrich-IP-Reputation",
+    "description": "Sentinel incident trigger: look up every IP entity against the AbuseIPDB check API, write a reputation table as an incident comment, and raise severity / tag the incident when any IP scores above the threshold.",
+    "author": "JP Scirica"
+  },
+  "parameters": {
+    "PlaybookName": {
+      "type": "string",
+      "defaultValue": "Enrich-IP-Reputation"
+    },
+    "AbuseIPDBApiKey": {
+      "type": "securestring",
+      "metadata": {
+        "description": "AbuseIPDB API key. Stored as a secure workflow parameter; never logged."
+      }
+    },
+    "MaliciousThreshold": {
+      "type": "int",
+      "defaultValue": 80,
+      "metadata": {
+        "description": "abuseConfidenceScore at or above which the incident is tagged 'malicious-ip' and raised to High."
+      }
+    }
+  },
+  "variables": {
+    "SentinelConnectionName": "[concat('azuresentinel-', parameters('PlaybookName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Web/connections",
+      "apiVersion": "2016-06-01",
+      "name": "[variables('SentinelConnectionName')]",
+      "location": "[resourceGroup().location]",
+      "kind": "V1",
+      "properties": {
+        "displayName": "[variables('SentinelConnectionName')]",
+        "parameterValueType": "Alternative",
+        "api": {
+          "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Logic/workflows",
+      "apiVersion": "2019-05-01",
+      "name": "[parameters('PlaybookName')]",
+      "location": "[resourceGroup().location]",
+      "tags": {
+        "LogicAppsCategory": "security",
+        "hidden-SentinelTemplateName": "Enrich-IP-Reputation",
+        "hidden-SentinelTemplateVersion": "1.0"
+      },
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]"
+      ],
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "$connections": {
+              "type": "Object",
+              "defaultValue": {}
+            },
+            "AbuseIPDBApiKey": {
+              "type": "SecureString"
+            },
+            "MaliciousThreshold": {
+              "type": "Int"
+            }
+          },
+          "triggers": {
+            "Microsoft_Sentinel_incident": {
+              "type": "ApiConnectionWebhook",
+              "inputs": {
+                "body": {
+                  "callback_url": "@{listCallbackUrl()}"
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "path": "/incident-creation"
+              }
+            }
+          },
+          "actions": {
+            "Entities_-_Get_IPs": {
+              "runAfter": {},
+              "type": "ApiConnection",
+              "inputs": {
+                "body": "@triggerBody()?['object']?['properties']?['relatedEntities']",
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/entities/ip"
+              }
+            },
+            "Initialize_Rows": {
+              "runAfter": {
+                "Entities_-_Get_IPs": ["Succeeded"]
+              },
+              "type": "InitializeVariable",
+              "inputs": {
+                "variables": [
+                  {"name": "Rows", "type": "array", "value": []}
+                ]
+              }
+            },
+            "Initialize_MaxScore": {
+              "runAfter": {
+                "Initialize_Rows": ["Succeeded"]
+              },
+              "type": "InitializeVariable",
+              "inputs": {
+                "variables": [
+                  {"name": "MaxScore", "type": "integer", "value": 0}
+                ]
+              }
+            },
+            "For_each_IP": {
+              "runAfter": {
+                "Initialize_MaxScore": ["Succeeded"]
+              },
+              "type": "Foreach",
+              "foreach": "@body('Entities_-_Get_IPs')?['IPs']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "AbuseIPDB_check": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "GET",
+                    "uri": "https://api.abuseipdb.com/api/v2/check",
+                    "queries": {
+                      "ipAddress": "@items('For_each_IP')?['Address']",
+                      "maxAgeInDays": "90",
+                      "verbose": "true"
+                    },
+                    "headers": {
+                      "Key": "@parameters('AbuseIPDBApiKey')",
+                      "Accept": "application/json"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": ["inputs"]
+                    }
+                  }
+                },
+                "Parse_reputation": {
+                  "runAfter": {
+                    "AbuseIPDB_check": ["Succeeded"]
+                  },
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@body('AbuseIPDB_check')",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "ipAddress": {"type": "string"},
+                            "abuseConfidenceScore": {"type": "integer"},
+                            "countryCode": {"type": ["string", "null"]},
+                            "isp": {"type": ["string", "null"]},
+                            "domain": {"type": ["string", "null"]},
+                            "usageType": {"type": ["string", "null"]},
+                            "isTor": {"type": "boolean"},
+                            "totalReports": {"type": "integer"},
+                            "lastReportedAt": {"type": ["string", "null"]}
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "Append_row": {
+                  "runAfter": {
+                    "Parse_reputation": ["Succeeded"]
+                  },
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Rows",
+                    "value": "<tr><td>@{body('Parse_reputation')?['data']?['ipAddress']}</td><td>@{body('Parse_reputation')?['data']?['abuseConfidenceScore']}</td><td>@{body('Parse_reputation')?['data']?['countryCode']}</td><td>@{body('Parse_reputation')?['data']?['isp']}</td><td>@{body('Parse_reputation')?['data']?['usageType']}</td><td>@{body('Parse_reputation')?['data']?['isTor']}</td><td>@{body('Parse_reputation')?['data']?['totalReports']}</td><td>@{body('Parse_reputation')?['data']?['lastReportedAt']}</td></tr>"
+                  }
+                },
+                "Track_max_score": {
+                  "runAfter": {
+                    "Append_row": ["Succeeded"]
+                  },
+                  "type": "If",
+                  "expression": {
+                    "greater": ["@body('Parse_reputation')?['data']?['abuseConfidenceScore']", "@variables('MaxScore')"]
+                  },
+                  "actions": {
+                    "Set_MaxScore": {
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "MaxScore",
+                        "value": "@body('Parse_reputation')?['data']?['abuseConfidenceScore']"
+                      }
+                    }
+                  },
+                  "else": {"actions": {}}
+                },
+                "Append_lookup_failure": {
+                  "runAfter": {
+                    "AbuseIPDB_check": ["Failed", "TimedOut"]
+                  },
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Rows",
+                    "value": "<tr><td>@{items('For_each_IP')?['Address']}</td><td colspan=\"7\">lookup failed (@{coalesce(actions('AbuseIPDB_check')?['status'], 'n/a')})</td></tr>"
+                  }
+                }
+              }
+            },
+            "Add_reputation_comment": {
+              "runAfter": {
+                "For_each_IP": ["Succeeded", "Failed"]
+              },
+              "type": "ApiConnection",
+              "inputs": {
+                "body": {
+                  "incidentArmId": "@triggerBody()?['object']?['id']",
+                  "message": "<p><b>IP reputation (AbuseIPDB, 90 days)</b></p><table border=\"1\"><tr><th>IP</th><th>Abuse score</th><th>Country</th><th>ISP</th><th>Usage</th><th>Tor</th><th>Reports</th><th>Last reported</th></tr>@{join(variables('Rows'), '')}</table><p>Highest score: @{variables('MaxScore')} (threshold @{parameters('MaliciousThreshold')})</p>"
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/Incidents/Comment"
+              }
+            },
+            "Escalate_if_malicious": {
+              "runAfter": {
+                "Add_reputation_comment": ["Succeeded"]
+              },
+              "type": "If",
+              "expression": {
+                "greaterOrEquals": ["@variables('MaxScore')", "@parameters('MaliciousThreshold')"]
+              },
+              "actions": {
+                "Raise_severity_and_tag": {
+                  "type": "ApiConnection",
+                  "inputs": {
+                    "body": {
+                      "incidentArmId": "@triggerBody()?['object']?['id']",
+                      "severity": "High",
+                      "tagsToAdd": {
+                        "TagsToAdd": [
+                          {"Tag": "malicious-ip"},
+                          {"Tag": "abuseipdb-@{variables('MaxScore')}"}
+                        ]
+                      }
+                    },
+                    "host": {
+                      "connection": {
+                        "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                      }
+                    },
+                    "method": "put",
+                    "path": "/Incidents"
+                  }
+                }
+              },
+              "else": {"actions": {}}
+            }
+          },
+          "outputs": {}
+        },
+        "parameters": {
+          "$connections": {
+            "value": {
+              "azuresentinel": {
+                "connectionId": "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]",
+                "connectionName": "[variables('SentinelConnectionName')]",
+                "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]",
+                "connectionProperties": {
+                  "authentication": {
+                    "type": "ManagedServiceIdentity"
+                  }
+                }
+              }
+            }
+          },
+          "AbuseIPDBApiKey": {
+            "value": "[parameters('AbuseIPDBApiKey')]"
+          },
+          "MaliciousThreshold": {
+            "value": "[parameters('MaliciousThreshold')]"
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "playbookPrincipalId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Logic/workflows', parameters('PlaybookName')), '2019-05-01', 'Full').identity.principalId]"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+id: e4087b08-2df6-4e3e-8961-d91d78b8aceb
+name: Windows - System audit policy changed (4719)
+description: |
+  4719 ("System audit policy was changed") fires when a subcategory such as
+  Logon, Process Creation or Audit Policy Change is switched off or on. An
+  attacker who turns off auditing before acting leaves this single event
+  behind. Changes made by the machine account (Group Policy refresh) are
+  excluded; every other change should map to a change ticket. The
+  AuditPolicyChanges column uses numeric codes: %%8448 success removed,
+  %%8450 failure removed - these are the ones that reduce visibility.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1562
+  - T1562.002
+query: |
+  // Group Policy applies audit settings under the machine account; only
+  // interactive changes (auditpol.exe, secpol.msc, scripts) are interesting.
+  SecurityEvent
+  | where EventID == 4719
+  | where SubjectUserName !endswith "$"
+  | where AuditPolicyChanges has_any ("%%8448", "%%8450")
+  | project TimeGenerated, Computer, SubjectUserName, SubjectDomainName, SubjectLogonId,
+            CategoryId, SubcategoryGuid, AuditPolicyChanges, Activity
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: SubjectUserName
+      - identifier: NTDomain
+        columnName: SubjectDomainName
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+customDetails:
+  ChangedBy: SubjectUserName
+  Changes: AuditPolicyChanges
+  Subcategory: SubcategoryGuid
+alertDetailsOverride:
+  alertDisplayNameFormat: "Audit policy reduced on {{Computer}} by {{SubjectUserName}}"
+  alertDescriptionFormat: "{{SubjectUserName}} changed the audit policy on {{Computer}} (changes: {{AuditPolicyChanges}}, subcategory {{SubcategoryGuid}})."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

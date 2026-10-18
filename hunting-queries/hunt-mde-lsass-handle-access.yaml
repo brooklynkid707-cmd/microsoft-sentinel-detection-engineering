@@ -1,0 +1,53 @@
+id: 277cfe01-22ac-48bf-80f4-f489d21bb428
+name: Hunt - Processes opening a handle to LSASS (DeviceEvents)
+description: |
+  Companion to the LSASS dump analytics rule. Defender records OpenProcess
+  calls against lsass.exe in DeviceEvents (ActionType OpenProcessApiCall).
+  This is far noisier than the command-line rule - AV engines, EDR sensors and
+  some backup agents legitimately open LSASS - so it is kept as a hunt. The
+  query ranks initiating processes by how rare they are across the fleet; a
+  process seen on only one or two devices with high-privilege access rights
+  is the thing to look at first.
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceEvents
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1003.001
+query: |
+  let KnownGood = dynamic(["MsMpEng.exe", "MsSense.exe", "SenseIR.exe", "csrss.exe", "wininit.exe",
+                           "services.exe", "lsass.exe", "svchost.exe", "WmiPrvSE.exe", "taskhostw.exe"]);
+  DeviceEvents
+  | where TimeGenerated > ago(7d)
+  | where ActionType == "OpenProcessApiCall"
+  | where FileName =~ "lsass.exe"
+  | where InitiatingProcessFileName !in~ (KnownGood)
+  | extend AccessRights = tostring(parse_json(AdditionalFields).DesiredAccess)
+  | summarize Devices = dcount(DeviceId),
+              Events = count(),
+              SampleDevice = any(DeviceName),
+              SampleCommandLine = any(InitiatingProcessCommandLine),
+              AccessRightsSeen = make_set(AccessRights, 5),
+              Accounts = make_set(InitiatingProcessAccountName, 5),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by InitiatingProcessFileName, InitiatingProcessFolderPath, InitiatingProcessSHA256
+  | where Devices <= 3            // rare across the fleet
+  | sort by Devices asc, Events desc
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: SampleDevice
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: SampleCommandLine
+  - entityType: FileHash
+    fieldMappings:
+      - identifier: Value
+        columnName: InitiatingProcessSHA256
+version: 1.0.0
+kind: hunting

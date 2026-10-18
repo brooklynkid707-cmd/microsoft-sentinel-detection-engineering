@@ -1,0 +1,49 @@
+id: 7c0b9d3a-5e4f-4b8a-a1d2-3e6f7a8b9c02
+name: Hunt - Office application spawning a shell or scripting host
+description: |
+  Macro-enabled phishing documents almost always end with Word, Excel,
+  PowerPoint or Outlook starting cmd, PowerShell, wscript, mshta or
+  rundll32. Defender ASR rules block most of this when enabled; this hunt
+  shows what got through or what would have been blocked in audit mode.
+  Add-ins that legitimately shell out (document converters, some ERP
+  integrations) show up as the same parent/child pair every day on the same
+  few devices, which is easy to carve out.
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceProcessEvents
+tactics:
+  - InitialAccess
+  - Execution
+relevantTechniques:
+  - T1566.001
+  - T1204.002
+  - T1059
+query: |
+  let OfficeApps = dynamic(["winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "msaccess.exe", "mspub.exe", "onenote.exe"]);
+  let Shells = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe",
+                        "rundll32.exe", "regsvr32.exe", "certutil.exe", "bitsadmin.exe", "msiexec.exe", "schtasks.exe"]);
+  DeviceProcessEvents
+  | where TimeGenerated > ago(14d)
+  | where InitiatingProcessFileName in~ (OfficeApps)
+  | where FileName in~ (Shells)
+  | summarize Events = count(),
+              Devices = dcount(DeviceId),
+              SampleDevice = any(DeviceName),
+              SampleCommandLine = any(ProcessCommandLine),
+              Accounts = make_set(AccountName, 5),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by InitiatingProcessFileName, FileName
+  | sort by Devices asc, Events desc
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: SampleDevice
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: SampleCommandLine
+version: 1.0.0
+kind: hunting

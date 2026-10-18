@@ -1,0 +1,91 @@
+id: 0320cb39-fbcb-4d6f-bdab-c8f18e8c4b66
+name: Entra ID - Sign-in from an IP on the threat intelligence feed
+description: |
+  Joins SigninLogs against active network indicators in
+  ThreatIntelligenceIndicator (populated by the TAXII / Defender TI / upload
+  API connectors). Both successful and failed sign-ins are returned, because a
+  failed attempt from a known-bad IP still tells you the account is on a
+  target list. The indicator must have been observed before the sign-in and
+  must not be expired. Confidence below 50 is dropped to keep low-quality
+  open-source feeds from paging the on-call analyst.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+  - connectorId: ThreatIntelligence
+    dataTypes:
+      - ThreatIntelligenceIndicator
+queryFrequency: PT1H
+queryPeriod: P14D
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+  - CredentialAccess
+relevantTechniques:
+  - T1078.004
+  - T1110
+query: |
+  let dt_lookBack = 1h;      // sign-in window
+  let ioc_lookBack = 14d;    // how far back to pull indicators
+  let MinConfidence = 50;
+  ThreatIntelligenceIndicator
+  | where TimeGenerated >= ago(ioc_lookBack)
+  | where ExpirationDateTime > now()
+  | where Active == true
+  | where ConfidenceScore >= MinConfidence
+  | where isnotempty(NetworkIP) or isnotempty(NetworkSourceIP)
+  | extend TI_IP = coalesce(NetworkIP, NetworkSourceIP)
+  // Keep the latest copy of each indicator.
+  | summarize arg_max(TimeGenerated, *) by IndicatorId
+  | join kind=innerunique (
+      SigninLogs
+      | where TimeGenerated >= ago(dt_lookBack)
+      | extend SigninTime = TimeGenerated,
+               SigninStatus = iff(ResultType == "0", "Success", strcat("Failure ", ResultType)),
+               AccountName = tostring(split(UserPrincipalName, "@")[0]),
+               UPNSuffix = tostring(split(UserPrincipalName, "@")[1])
+    ) on $left.TI_IP == $right.IPAddress
+  // The sign-in must happen after the indicator was first seen.
+  | where SigninTime >= TimeGenerated
+  | project SigninTime, UserPrincipalName, AccountName, UPNSuffix, UserId, IPAddress, SigninStatus,
+            AppDisplayName, ClientAppUsed, UserAgent,
+            IndicatorId, Description, ThreatType, ConfidenceScore, Tags, ExpirationDateTime
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: UPNSuffix
+      - identifier: AadUserId
+        columnName: UserId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress
+customDetails:
+  SigninStatus: SigninStatus
+  IndicatorDescription: Description
+  ThreatType: ThreatType
+  Confidence: ConfidenceScore
+  Tags: Tags
+alertDetailsOverride:
+  alertDisplayNameFormat: "{{SigninStatus}} sign-in by {{UserPrincipalName}} from TI-listed IP {{IPAddress}}"
+  alertDescriptionFormat: "{{UserPrincipalName}} attempted to sign in from {{IPAddress}}, which matches indicator {{IndicatorId}} ({{ThreatType}}, confidence {{ConfidenceScore}}): {{Description}}"
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT6H
+    matchingMethod: Selected
+    groupByEntities:
+      - IP
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

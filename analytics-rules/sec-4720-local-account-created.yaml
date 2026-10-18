@@ -1,0 +1,77 @@
+id: 3ef7bc17-c380-4583-a539-1cd72ddb7ba3
+name: Windows - User account created on a server (4720)
+description: |
+  Alerts on every user account creation (Event ID 4720) on monitored servers.
+  Attackers create local accounts to keep access after a password reset or to
+  blend in as a service account. In a well-run environment accounts are created
+  by a provisioning system or a small set of administrators; anything else is
+  worth a quick look. Pair with the 4728/4732 rule to see whether the new
+  account was immediately added to a privileged group.
+severity: Low
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+relevantTechniques:
+  - T1136
+  - T1136.001
+query: |
+  // 4720 = "A user account was created". SubjectUserName is who created it,
+  // TargetUserName is the new account. Machine accounts end with '$' and are
+  // excluded because domain-join creates them legitimately.
+  SecurityEvent
+  | where EventID == 4720
+  | where SubjectUserName !endswith "$"
+  | where TargetUserName !endswith "$"
+  | project TimeGenerated, Computer, SubjectUserName, SubjectDomainName, SubjectLogonId,
+            TargetUserName, TargetDomainName, TargetSid, Activity
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: TargetUserName
+      - identifier: NTDomain
+        columnName: TargetDomainName
+      - identifier: Sid
+        columnName: TargetSid
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: SubjectUserName
+      - identifier: NTDomain
+        columnName: SubjectDomainName
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+customDetails:
+  CreatedBy: SubjectUserName
+  NewAccount: TargetUserName
+  NewAccountSid: TargetSid
+alertDetailsOverride:
+  alertDisplayNameFormat: "Account {{TargetUserName}} created by {{SubjectUserName}} on {{Computer}}"
+  alertDescriptionFormat: "{{SubjectUserName}} created the account {{TargetDomainName}}\\{{TargetUserName}} on {{Computer}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

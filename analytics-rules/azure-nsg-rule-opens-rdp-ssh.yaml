@@ -1,0 +1,93 @@
+id: 932e552d-f543-44c8-aa9c-ef5335f2f41b
+name: Azure - NSG rule created or changed to allow RDP/SSH from the internet
+description: |
+  Parses the request body of Network Security Group securityRules/write
+  operations in AzureActivity and alerts when an inbound Allow rule has a
+  source of Any / Internet / 0.0.0.0/0 and a destination port that covers
+  3389 (RDP) or 22 (SSH), either as a single port, a range or a port list.
+  This is the cloud equivalent of opening a firewall hole: it is the top
+  cause of brute-force exposure in IaaS and is frequently done "temporarily"
+  during troubleshooting and never reverted. The block-ip playbook can revert
+  the rule when the caller is not on the infrastructure team.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActivity
+    dataTypes:
+      - AzureActivity
+queryFrequency: PT30M
+queryPeriod: PT30M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+  - InitialAccess
+relevantTechniques:
+  - T1562.007
+  - T1190
+query: |
+  let InternetSources = dynamic(["*", "Internet", "0.0.0.0/0", "0.0.0.0", "Any", "::/0"]);
+  AzureActivity
+  | where OperationNameValue =~ "Microsoft.Network/networkSecurityGroups/securityRules/write"
+  | where ActivityStatusValue =~ "Success"
+  // The new rule definition is the request body, a JSON string inside Properties.
+  | extend RequestBody = parse_json(tostring(parse_json(Properties).requestbody))
+  | extend Access = tostring(RequestBody.properties.access),
+           Direction = tostring(RequestBody.properties.direction),
+           Protocol = tostring(RequestBody.properties.protocol),
+           SourcePrefix = tostring(RequestBody.properties.sourceAddressPrefix),
+           SourcePrefixes = tostring(RequestBody.properties.sourceAddressPrefixes),
+           DestPort = tostring(RequestBody.properties.destinationPortRange),
+           DestPorts = tostring(RequestBody.properties.destinationPortRanges),
+           RuleName = tostring(RequestBody.name)
+  | where Access =~ "Allow" and Direction =~ "Inbound"
+  | where SourcePrefix in~ (InternetSources) or SourcePrefixes has_any (InternetSources)
+  // Single port, wildcard, explicit list, or a range that spans 22 or 3389.
+  | extend PortLow = toint(split(DestPort, "-")[0]),
+           PortHigh = toint(split(DestPort, "-")[1])
+  | where DestPort in ("22", "3389", "*")
+      or DestPorts has_any ("22", "3389")
+      or (isnotempty(PortHigh) and ((PortLow <= 22 and PortHigh >= 22) or (PortLow <= 3389 and PortHigh >= 3389)))
+  | extend ExposedPort = case(DestPort in ("22", "*") or DestPorts has "22", "22/SSH",
+                              DestPort == "3389" or DestPorts has "3389", "3389/RDP",
+                              strcat("range ", DestPort))
+  | extend NsgName = tostring(split(_ResourceId, "/")[8])
+  | project TimeGenerated, Caller, CallerIpAddress, SubscriptionId, ResourceGroup, NsgName, RuleName,
+            ExposedPort, Protocol, SourcePrefix, SourcePrefixes, DestPort, DestPorts,
+            ResourceId = _ResourceId, CorrelationId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Caller
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: CallerIpAddress
+  - entityType: AzureResource
+    fieldMappings:
+      - identifier: ResourceId
+        columnName: ResourceId
+customDetails:
+  NSG: NsgName
+  Rule: RuleName
+  ExposedPort: ExposedPort
+  Source: SourcePrefix
+  Ports: DestPort
+alertDetailsOverride:
+  alertDisplayNameFormat: "NSG {{NsgName}} rule {{RuleName}} exposes {{ExposedPort}} to the internet"
+  alertDescriptionFormat: "{{Caller}} ({{CallerIpAddress}}) wrote inbound Allow rule {{RuleName}} on NSG {{NsgName}} in {{ResourceGroup}} with source {{SourcePrefix}} and destination port(s) {{DestPort}} {{DestPorts}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - AzureResource
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

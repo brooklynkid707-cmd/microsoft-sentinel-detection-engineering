@@ -1,0 +1,304 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "title": "Block-IP-NSG-Teams",
+    "description": "Sentinel incident trigger: for every IP entity, add an inbound Deny rule to a target NSG, post a summary card to a Teams incoming webhook and write a comment back to the incident.",
+    "author": "JP Scirica"
+  },
+  "parameters": {
+    "PlaybookName": {
+      "type": "string",
+      "defaultValue": "Block-IP-NSG-Teams"
+    },
+    "TargetNsgResourceId": {
+      "type": "string",
+      "metadata": {
+        "description": "Full resource id of the NSG that receives the Deny rules, e.g. /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Network/networkSecurityGroups/<nsg>"
+      }
+    },
+    "TeamsWebhookUrl": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Teams incoming-webhook URL for the SOC channel. Stored as a secure workflow parameter."
+      }
+    },
+    "StartingPriority": {
+      "type": "int",
+      "defaultValue": 100,
+      "metadata": {
+        "description": "NSG rule priority for the first block; later blocks increment from here (lower = evaluated first)."
+      }
+    }
+  },
+  "variables": {
+    "SentinelConnectionName": "[concat('azuresentinel-', parameters('PlaybookName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Web/connections",
+      "apiVersion": "2016-06-01",
+      "name": "[variables('SentinelConnectionName')]",
+      "location": "[resourceGroup().location]",
+      "kind": "V1",
+      "properties": {
+        "displayName": "[variables('SentinelConnectionName')]",
+        "parameterValueType": "Alternative",
+        "api": {
+          "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Logic/workflows",
+      "apiVersion": "2019-05-01",
+      "name": "[parameters('PlaybookName')]",
+      "location": "[resourceGroup().location]",
+      "tags": {
+        "LogicAppsCategory": "security",
+        "hidden-SentinelTemplateName": "Block-IP-NSG-Teams",
+        "hidden-SentinelTemplateVersion": "1.0"
+      },
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]"
+      ],
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "$connections": {
+              "type": "Object",
+              "defaultValue": {}
+            },
+            "TargetNsgResourceId": {
+              "type": "String"
+            },
+            "TeamsWebhookUrl": {
+              "type": "SecureString"
+            },
+            "StartingPriority": {
+              "type": "Int"
+            }
+          },
+          "triggers": {
+            "Microsoft_Sentinel_incident": {
+              "type": "ApiConnectionWebhook",
+              "inputs": {
+                "body": {
+                  "callback_url": "@{listCallbackUrl()}"
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "path": "/incident-creation"
+              }
+            }
+          },
+          "actions": {
+            "Entities_-_Get_IPs": {
+              "runAfter": {},
+              "type": "ApiConnection",
+              "inputs": {
+                "body": "@triggerBody()?['object']?['properties']?['relatedEntities']",
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/entities/ip"
+              }
+            },
+            "Initialize_BlockedList": {
+              "runAfter": {
+                "Entities_-_Get_IPs": ["Succeeded"]
+              },
+              "type": "InitializeVariable",
+              "inputs": {
+                "variables": [
+                  {
+                    "name": "BlockedList",
+                    "type": "array",
+                    "value": []
+                  }
+                ]
+              }
+            },
+            "For_each_IP": {
+              "runAfter": {
+                "Initialize_BlockedList": ["Succeeded"]
+              },
+              "type": "Foreach",
+              "foreach": "@body('Entities_-_Get_IPs')?['IPs']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Skip_private_ranges": {
+                  "type": "If",
+                  "expression": {
+                    "and": [
+                      {
+                        "not": {
+                          "startsWith": ["@items('For_each_IP')?['Address']", "10."]
+                        }
+                      },
+                      {
+                        "not": {
+                          "startsWith": ["@items('For_each_IP')?['Address']", "192.168."]
+                        }
+                      },
+                      {
+                        "not": {
+                          "startsWith": ["@items('For_each_IP')?['Address']", "172.16."]
+                        }
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Create_NSG_Deny_rule": {
+                      "type": "Http",
+                      "inputs": {
+                        "method": "PUT",
+                        "uri": "https://management.azure.com@{parameters('TargetNsgResourceId')}/securityRules/Sentinel-Deny-@{replace(items('For_each_IP')?['Address'], '.', '-')}?api-version=2023-09-01",
+                        "headers": {
+                          "Content-Type": "application/json"
+                        },
+                        "body": {
+                          "properties": {
+                            "description": "Blocked by Sentinel playbook for incident @{triggerBody()?['object']?['properties']?['incidentNumber']}",
+                            "protocol": "*",
+                            "sourceAddressPrefix": "@{items('For_each_IP')?['Address']}",
+                            "sourcePortRange": "*",
+                            "destinationAddressPrefix": "*",
+                            "destinationPortRange": "*",
+                            "access": "Deny",
+                            "direction": "Inbound",
+                            "priority": "@add(parameters('StartingPriority'), mod(rand(0, 900), 900))"
+                          }
+                        },
+                        "authentication": {
+                          "type": "ManagedServiceIdentity",
+                          "audience": "https://management.azure.com/"
+                        }
+                      }
+                    },
+                    "Append_to_BlockedList": {
+                      "runAfter": {
+                        "Create_NSG_Deny_rule": ["Succeeded"]
+                      },
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "BlockedList",
+                        "value": "@items('For_each_IP')?['Address']"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              }
+            },
+            "Post_to_Teams_webhook": {
+              "runAfter": {
+                "For_each_IP": ["Succeeded"]
+              },
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('TeamsWebhookUrl')",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "@type": "MessageCard",
+                  "@context": "https://schema.org/extensions",
+                  "themeColor": "D13438",
+                  "summary": "Sentinel playbook blocked IP(s)",
+                  "title": "Incident #@{triggerBody()?['object']?['properties']?['incidentNumber']}: @{triggerBody()?['object']?['properties']?['title']}",
+                  "sections": [
+                    {
+                      "facts": [
+                        {"name": "Severity", "value": "@{triggerBody()?['object']?['properties']?['severity']}"},
+                        {"name": "Blocked IPs", "value": "@{join(variables('BlockedList'), ', ')}"},
+                        {"name": "NSG", "value": "@{last(split(parameters('TargetNsgResourceId'), '/'))}"}
+                      ]
+                    }
+                  ],
+                  "potentialAction": [
+                    {
+                      "@type": "OpenUri",
+                      "name": "Open incident",
+                      "targets": [{"os": "default", "uri": "@{triggerBody()?['object']?['properties']?['incidentUrl']}"}]
+                    }
+                  ]
+                }
+              }
+            },
+            "Add_comment_to_incident": {
+              "runAfter": {
+                "Post_to_Teams_webhook": ["Succeeded", "Failed"]
+              },
+              "type": "ApiConnection",
+              "inputs": {
+                "body": {
+                  "incidentArmId": "@triggerBody()?['object']?['id']",
+                  "message": "<p>Playbook <b>Block-IP-NSG-Teams</b> added inbound Deny rules for: @{join(variables('BlockedList'), ', ')} on NSG @{last(split(parameters('TargetNsgResourceId'), '/'))}. Private-range IPs were skipped. Teams notification status: @{actions('Post_to_Teams_webhook')?['status']}.</p>"
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/Incidents/Comment"
+              }
+            }
+          },
+          "outputs": {}
+        },
+        "parameters": {
+          "$connections": {
+            "value": {
+              "azuresentinel": {
+                "connectionId": "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]",
+                "connectionName": "[variables('SentinelConnectionName')]",
+                "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]",
+                "connectionProperties": {
+                  "authentication": {
+                    "type": "ManagedServiceIdentity"
+                  }
+                }
+              }
+            }
+          },
+          "TargetNsgResourceId": {
+            "value": "[parameters('TargetNsgResourceId')]"
+          },
+          "TeamsWebhookUrl": {
+            "value": "[parameters('TeamsWebhookUrl')]"
+          },
+          "StartingPriority": {
+            "value": "[parameters('StartingPriority')]"
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "playbookPrincipalId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Logic/workflows', parameters('PlaybookName')), '2019-05-01', 'Full').identity.principalId]"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+id: 0440a7d5-61f4-40e7-9910-8919c81bced0
+name: Windows - Successful logon following a burst of failures (4625 then 4624)
+description: |
+  Correlates a successful network or RDP logon (4624) with at least 10 prior
+  failed logons (4625) for the same source IP, account and host inside the last
+  hour. This is the "brute force succeeded" signal and should be treated as a
+  probable compromise until the user confirms they mistyped their password.
+  Interactive console logons are excluded to reduce noise from users at the
+  keyboard.
+severity: High
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT2H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1110
+  - T1078
+query: |
+  let lookback = 2h;
+  let failureThreshold = 10;
+  // Step 1: per (IP, account, host) failure bursts.
+  let failures = SecurityEvent
+  | where TimeGenerated > ago(lookback)
+  | where EventID == 4625
+  | where IpAddress !in ("-", "::1", "127.0.0.1")
+  | summarize Failures = count(),
+              FirstFailure = min(TimeGenerated),
+              LastFailure = max(TimeGenerated)
+      by IpAddress, TargetUserName, Computer
+  | where Failures >= failureThreshold;
+  // Step 2: a success from the same tuple that happens AFTER the last failure.
+  SecurityEvent
+  | where TimeGenerated > ago(lookback)
+  | where EventID == 4624
+  | where LogonType in (3, 10)
+  | join kind=inner failures on IpAddress, TargetUserName, Computer
+  | where TimeGenerated > LastFailure
+  | extend MinutesSinceLastFailure = datetime_diff('minute', TimeGenerated, LastFailure)
+  | project SuccessTime = TimeGenerated, IpAddress, TargetUserName, TargetDomainName, Computer,
+            LogonType, Failures, FirstFailure, LastFailure, MinutesSinceLastFailure
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: TargetUserName
+      - identifier: NTDomain
+        columnName: TargetDomainName
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IpAddress
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+customDetails:
+  Failures: Failures
+  FirstFailure: FirstFailure
+  LastFailure: LastFailure
+  SuccessTime: SuccessTime
+  MinutesSinceLastFailure: MinutesSinceLastFailure
+alertDetailsOverride:
+  alertDisplayNameFormat: "Logon succeeded after {{Failures}} failures: {{TargetUserName}} from {{IpAddress}}"
+  alertDescriptionFormat: "{{IpAddress}} failed {{Failures}} times against {{TargetUserName}} on {{Computer}} and then logged on successfully at {{SuccessTime}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: true
+    lookbackDuration: PT12H
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+      - IP
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

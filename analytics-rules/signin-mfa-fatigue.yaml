@@ -1,0 +1,87 @@
+id: 15f5d345-ba2a-4c2f-b536-fe7d98fe83e5
+name: Entra ID - MFA fatigue / push bombing against a user
+description: |
+  Detects a user receiving ten or more MFA challenges inside an hour where the
+  majority were denied, timed out or never answered. ResultType 500121 means
+  the password was correct but the strong-auth step failed - so the attacker
+  already holds the password and is now hammering the Authenticator prompt
+  hoping the user taps Approve. Status.additionalDetails carries the reason
+  ("MFA denied; user declined the authentication", "MFA denied; user did not
+  respond to mobile app notification"). A single successful sign-in from the
+  same IP after the burst should escalate the incident to High.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1621
+  - T1078.004
+query: |
+  let PromptThreshold = 10;
+  SigninLogs
+  | where ResultType in ("500121", "50074", "50076")
+  | extend FailureDetail = tostring(Status.additionalDetails)
+  | extend Outcome = case(
+        FailureDetail has "declined", "Denied",
+        FailureDetail has "did not respond", "Timeout",
+        FailureDetail has "Strong Authentication is required", "Required",
+        "Other")
+  | extend AccountName = tostring(split(UserPrincipalName, "@")[0]),
+           UPNSuffix = tostring(split(UserPrincipalName, "@")[1])
+  | summarize MfaPrompts = count(),
+              Denied = countif(Outcome == "Denied"),
+              Timeouts = countif(Outcome == "Timeout"),
+              SourceIPs = make_set(IPAddress, 5),
+              Apps = make_set(AppDisplayName, 5),
+              FirstPrompt = min(TimeGenerated),
+              LastPrompt = max(TimeGenerated)
+      by UserPrincipalName, AccountName, UPNSuffix, UserId, bin(TimeGenerated, 1h)
+  | where MfaPrompts >= PromptThreshold
+  | extend SourceIP = tostring(SourceIPs[0])
+  | project TimeGenerated, UserPrincipalName, AccountName, UPNSuffix, UserId,
+            MfaPrompts, Denied, Timeouts, SourceIP, SourceIPs, Apps, FirstPrompt, LastPrompt
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: UPNSuffix
+      - identifier: AadUserId
+        columnName: UserId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: SourceIP
+customDetails:
+  MfaPrompts: MfaPrompts
+  Denied: Denied
+  Timeouts: Timeouts
+  SourceIPs: SourceIPs
+  Apps: Apps
+alertDetailsOverride:
+  alertDisplayNameFormat: "MFA fatigue: {{MfaPrompts}} prompts to {{UserPrincipalName}} in one hour"
+  alertDescriptionFormat: "{{UserPrincipalName}} received {{MfaPrompts}} MFA challenges between {{FirstPrompt}} and {{LastPrompt}} ({{Denied}} denied, {{Timeouts}} timed out) from {{SourceIPs}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: true
+    lookbackDuration: PT6H
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

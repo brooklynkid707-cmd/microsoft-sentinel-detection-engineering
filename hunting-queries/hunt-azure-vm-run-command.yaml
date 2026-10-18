@@ -1,0 +1,44 @@
+id: 1db1061c-1360-41d6-b612-8a884c53210e
+name: Hunt - Azure VM Run Command and custom script extension usage
+description: |
+  Run Command and the Custom Script Extension execute arbitrary code on a VM
+  as SYSTEM/root through the control plane - no RDP, no SSH, no network
+  logs. An attacker with Contributor on the subscription can use them to
+  deploy tooling to every VM at once. Both are also used by ops teams, so
+  this hunt lists usage over 14 days with caller, target VM and whether the
+  caller is a service principal, so the unusual callers stand out.
+requiredDataConnectors:
+  - connectorId: AzureActivity
+    dataTypes:
+      - AzureActivity
+tactics:
+  - Execution
+relevantTechniques:
+  - T1651
+  - T1059
+query: |
+  AzureActivity
+  | where TimeGenerated > ago(14d)
+  | where OperationNameValue in~ ("Microsoft.Compute/virtualMachines/runCommand/action",
+                                  "Microsoft.Compute/virtualMachines/runCommands/write",
+                                  "Microsoft.Compute/virtualMachines/extensions/write")
+  | where ActivityStatusValue in~ ("Success", "Start")
+  | extend VmName = tostring(split(_ResourceId, "/")[8])
+  | extend CallerType = iff(Caller matches regex @"^[0-9a-f-]{36}$", "ServicePrincipal", "User")
+  | extend ExtensionName = iff(OperationNameValue has "extensions", tostring(split(_ResourceId, "/")[10]), "")
+  | summarize Operations = count(),
+              VMs = make_set(VmName, 20),
+              DistinctVMs = dcount(VmName),
+              Extensions = make_set(ExtensionName, 5),
+              CallerIPs = make_set(CallerIpAddress, 5),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by Caller, CallerType, OperationNameValue, SubscriptionId
+  | sort by DistinctVMs desc, Operations desc
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Caller
+version: 1.0.0
+kind: hunting

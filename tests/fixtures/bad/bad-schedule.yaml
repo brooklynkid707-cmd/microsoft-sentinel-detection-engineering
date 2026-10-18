@@ -1,0 +1,27 @@
+id: 7b8f3c1a-3333-4e2d-9a3b-0c1d2e3f4a5b
+name: Bad schedule rule
+description: queryPeriod shorter than queryFrequency, frequency under 5 minutes, period over 14 days.
+severity: Low
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1M
+queryPeriod: P15D
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1110
+query: |
+  SecurityEvent
+  | where EventID == 4625
+  | project TimeGenerated, IpAddress
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IpAddress
+version: 1.0.0
+kind: Scheduled

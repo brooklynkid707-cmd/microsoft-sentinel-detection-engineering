@@ -1,0 +1,73 @@
+id: 51e8a9ac-007d-438a-9306-e1d6bb1ae12d
+name: Azure - Diagnostic settings or activity log export deleted
+description: |
+  Deleting a diagnostic setting silently stops the flow of logs from a
+  resource (Key Vault, NSG flow logs, Entra ID, the subscription activity
+  log) into the workspace, blinding every downstream rule. This rule alerts on
+  Microsoft.Insights/diagnosticSettings/delete and
+  Microsoft.Insights/logProfiles/delete operations, as well as on
+  Microsoft.OperationalInsights/workspaces/dataSources/delete, which removes
+  a collection source from the workspace itself. Resource decommissioning
+  produces legitimate deletes; the SOP is to confirm the parent resource was
+  deleted in the same correlation window.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActivity
+    dataTypes:
+      - AzureActivity
+queryFrequency: PT30M
+queryPeriod: PT30M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1562
+  - T1562.008
+query: |
+  AzureActivity
+  | where OperationNameValue in~ ("Microsoft.Insights/diagnosticSettings/delete",
+                                  "Microsoft.Insights/logProfiles/delete",
+                                  "Microsoft.OperationalInsights/workspaces/dataSources/delete",
+                                  "Microsoft.OperationalInsights/workspaces/delete")
+  | where ActivityStatusValue =~ "Success"
+  | extend TargetResource = tostring(split(_ResourceId, "/providers/microsoft.insights/")[0])
+  | extend CallerType = iff(Caller matches regex @"^[0-9a-f-]{36}$", "ServicePrincipal", "User")
+  | project TimeGenerated, OperationNameValue, Caller, CallerType, CallerIpAddress, SubscriptionId,
+            ResourceGroup, TargetResource, ResourceId = _ResourceId, CorrelationId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Caller
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: CallerIpAddress
+  - entityType: AzureResource
+    fieldMappings:
+      - identifier: ResourceId
+        columnName: ResourceId
+customDetails:
+  Operation: OperationNameValue
+  CallerType: CallerType
+  TargetResource: TargetResource
+  CorrelationId: CorrelationId
+alertDetailsOverride:
+  alertDisplayNameFormat: "Logging removed: {{OperationNameValue}} by {{Caller}}"
+  alertDescriptionFormat: "{{Caller}} ({{CallerType}}, {{CallerIpAddress}}) ran {{OperationNameValue}} on {{TargetResource}} in subscription {{SubscriptionId}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

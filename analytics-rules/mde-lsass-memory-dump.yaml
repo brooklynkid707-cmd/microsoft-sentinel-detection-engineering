@@ -1,0 +1,88 @@
+id: 1caf4c71-4c2e-4aad-bdce-deb330145f31
+name: Defender for Endpoint - LSASS memory dump attempt
+description: |
+  Credential dumping from LSASS is how an attacker moves from one host to the
+  domain. This rule looks at DeviceProcessEvents for the well-known tooling
+  and living-off-the-land variants: procdump against lsass, rundll32 calling
+  comsvcs.dll MiniDump, Task Manager "Create dump file" on lsass, Mimikatz /
+  nanodump / dumpert command lines, and PowerShell Out-Minidump. It is high
+  fidelity by design; the hunting query mde-lsass-handle-access covers the
+  noisier OpenProcess handle telemetry in DeviceEvents.
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceProcessEvents
+queryFrequency: PT15M
+queryPeriod: PT15M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1003
+  - T1003.001
+query: |
+  DeviceProcessEvents
+  | where (FileName in~ ("procdump.exe", "procdump64.exe") and ProcessCommandLine has "lsass")
+      or (FileName =~ "rundll32.exe" and ProcessCommandLine has "comsvcs" and ProcessCommandLine has_any ("MiniDump", "#24"))
+      or (FileName =~ "taskmgr.exe" and ProcessCommandLine has "lsass")
+      or (FileName in~ ("powershell.exe", "pwsh.exe") and ProcessCommandLine has_any ("Out-Minidump", "MiniDumpWriteDump"))
+      or ProcessCommandLine has_any ("sekurlsa", "mimikatz", "lsass.dmp", "nanodump", "dumpert", "lsassy", "pypykatz")
+      or (ProcessCommandLine has "lsass" and ProcessCommandLine has_any ("-ma", "--full", "/full", ".dmp"))
+  | extend Technique = case(
+        FileName in~ ("procdump.exe", "procdump64.exe"), "procdump",
+        FileName =~ "rundll32.exe", "comsvcs MiniDump",
+        FileName =~ "taskmgr.exe", "Task Manager dump",
+        ProcessCommandLine has_any ("sekurlsa", "mimikatz"), "mimikatz",
+        "other")
+  | project TimeGenerated, DeviceName, DeviceId, AccountName, AccountDomain, FileName, FolderPath,
+            ProcessId, ProcessCommandLine, SHA256, InitiatingProcessFileName,
+            InitiatingProcessCommandLine, InitiatingProcessAccountName, Technique, ReportId
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: DeviceName
+      - identifier: AzureID
+        columnName: DeviceId
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: NTDomain
+        columnName: AccountDomain
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: ProcessCommandLine
+      - identifier: ProcessId
+        columnName: ProcessId
+  - entityType: FileHash
+    fieldMappings:
+      - identifier: Value
+        columnName: SHA256
+customDetails:
+  Technique: Technique
+  Process: FileName
+  CommandLine: ProcessCommandLine
+  Parent: InitiatingProcessFileName
+  ParentCommandLine: InitiatingProcessCommandLine
+alertDetailsOverride:
+  alertDisplayNameFormat: "LSASS dump attempt ({{Technique}}) on {{DeviceName}} by {{AccountName}}"
+  alertDescriptionFormat: "{{AccountName}} ran {{FileName}} on {{DeviceName}} with command line: {{ProcessCommandLine}} (parent {{InitiatingProcessFileName}})."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: true
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

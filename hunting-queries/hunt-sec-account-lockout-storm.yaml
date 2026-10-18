@@ -1,0 +1,44 @@
+id: 9e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a03
+name: Hunt - Account lockout storm by source workstation (4740)
+description: |
+  4740 ("A user account was locked out") on the domain controller names the
+  caller computer that triggered the lockout. Many lockouts from a single
+  caller in a short time means either a credential-stuffing tool or a
+  stale credential cached on that machine (a scheduled task, mapped drive
+  or mobile device). Either way the SOC wants the list. The hunt groups by
+  caller computer and shows the accounts affected and how fast they locked.
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+tactics:
+  - CredentialAccess
+  - Impact
+relevantTechniques:
+  - T1110
+  - T1531
+query: |
+  SecurityEvent
+  | where TimeGenerated > ago(1d)
+  | where EventID == 4740
+  | extend CallerComputer = tostring(TargetDomainName)   // 4740 stores the caller computer name here
+  | summarize Lockouts = count(),
+              DistinctAccounts = dcount(TargetUserName),
+              Accounts = make_set(TargetUserName, 25),
+              FirstLockout = min(TimeGenerated),
+              LastLockout = max(TimeGenerated)
+      by CallerComputer, Computer
+  | extend MinutesSpan = datetime_diff('minute', LastLockout, FirstLockout)
+  | where Lockouts >= 3
+  | sort by Lockouts desc
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: CallerComputer
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+version: 1.0.0
+kind: hunting

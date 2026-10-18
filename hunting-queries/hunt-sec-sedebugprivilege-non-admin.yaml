@@ -1,0 +1,43 @@
+id: 1d69ec04-1d3f-47aa-a778-b2ccdead7a0f
+name: Hunt - SeDebugPrivilege assigned to accounts outside the admin naming convention (4672)
+description: |
+  4672 ("Special privileges assigned to new logon") lists the sensitive
+  privileges a session received. SeDebugPrivilege is what LSASS dumping and
+  most process-injection techniques need, and it should only ever be held by
+  administrators. This hunt finds accounts that received it but do not follow
+  the organisation's admin naming convention (adm- prefix in this repo's
+  example), which catches both privilege creep and attackers who elevated a
+  standard user. Adjust the naming regex to the local convention.
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+tactics:
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1134
+  - T1078.002
+query: |
+  let AdminNamePattern = @"(?i)^(adm-|admin-|svc-|.*\$$|SYSTEM$|LOCAL SERVICE$|NETWORK SERVICE$|DWM-|UMFD-)";
+  SecurityEvent
+  | where TimeGenerated > ago(7d)
+  | where EventID == 4672
+  | where PrivilegeList has "SeDebugPrivilege"
+  | where not(SubjectUserName matches regex AdminNamePattern)
+  | summarize Logons = count(),
+              Hosts = make_set(Computer, 10),
+              DistinctHosts = dcount(Computer),
+              Privileges = any(PrivilegeList),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by SubjectUserName, SubjectDomainName
+  | sort by DistinctHosts desc, Logons desc
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: SubjectUserName
+      - identifier: NTDomain
+        columnName: SubjectDomainName
+version: 1.0.0
+kind: hunting

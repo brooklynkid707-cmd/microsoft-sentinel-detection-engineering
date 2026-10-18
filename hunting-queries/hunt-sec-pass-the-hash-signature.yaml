@@ -1,0 +1,44 @@
+id: b575fb94-88a5-4849-a9bd-0a49a03fe6ed
+name: Hunt - Pass-the-hash signature in 4624 (NTLM, seclogo, KeyLength 0)
+description: |
+  Mimikatz sekurlsa::pth and similar tools inject a stolen NTLM hash into a
+  new logon session. The resulting 4624 has a recognisable combination:
+  LogonType 9 (NewCredentials) with LogonProcessName "seclogo" and
+  AuthenticationPackageName "Negotiate" on the source host, and LogonType 3
+  with NTLM and KeyLength 0 on the target. This hunt pulls both shapes over
+  the last 7 days. runas /netonly produces the same LogonType 9 pattern, so
+  check whether the account is an administrator who uses that workflow.
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+tactics:
+  - LateralMovement
+  - DefenseEvasion
+relevantTechniques:
+  - T1550.002
+  - T1021.002
+query: |
+  SecurityEvent
+  | where TimeGenerated > ago(7d)
+  | where EventID == 4624
+  | where (LogonType == 9 and LogonProcessName =~ "seclogo" and AuthenticationPackageName =~ "Negotiate")
+      or (LogonType == 3 and AuthenticationPackageName =~ "NTLM" and KeyLength == 0
+          and TargetUserName !endswith "$" and TargetUserName !~ "ANONYMOUS LOGON")
+  | extend Shape = iff(LogonType == 9, "source: seclogo NewCredentials", "target: NTLM KeyLength 0")
+  | summarize Events = count(),
+              Hosts = make_set(Computer, 10),
+              SourceIPs = make_set(IpAddress, 10),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by TargetUserName, TargetDomainName, Shape
+  | sort by Events desc
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: TargetUserName
+      - identifier: NTDomain
+        columnName: TargetDomainName
+version: 1.0.0
+kind: hunting

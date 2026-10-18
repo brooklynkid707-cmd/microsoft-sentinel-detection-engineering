@@ -1,0 +1,79 @@
+id: 1b245c5f-6ee4-4790-8b4e-237bda9ceaff
+name: Windows - Brute force logon attempts from a single source IP (4625)
+description: |
+  Identifies a source IP that generated 20 or more failed logons (Event ID 4625)
+  against one host inside a one-hour bucket. Interactive (2), network (3) and
+  RemoteInteractive (10) logon types are included so both RDP and SMB guessing
+  are caught. Local/loopback sources are excluded because they are almost always
+  misconfigured services rather than an attacker. Tune the threshold per host
+  tier: jump hosts exposed to the internet typically need a higher value.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1110
+  - T1110.001
+query: |
+  // Failed logons grouped by source IP and target host.
+  // 4625 = "An account failed to log on". IpAddress is the workstation that
+  // presented the credentials; "-" means the logon originated locally.
+  SecurityEvent
+  | where EventID == 4625
+  | where LogonType in (2, 3, 10)
+  | where AccountType =~ "User"
+  | where IpAddress !in ("-", "::1", "127.0.0.1")
+  | summarize FailedAttempts = count(),
+              DistinctAccounts = dcount(TargetUserName),
+              TargetAccounts = make_set(TargetUserName, 10),
+              FirstFailure = min(TimeGenerated),
+              LastFailure = max(TimeGenerated)
+      by IpAddress, Computer, bin(TimeGenerated, 1h)
+  | where FailedAttempts >= 20
+  | project TimeGenerated, IpAddress, Computer, FailedAttempts, DistinctAccounts,
+            TargetAccounts, FirstFailure, LastFailure
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IpAddress
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+customDetails:
+  FailedAttempts: FailedAttempts
+  DistinctAccounts: DistinctAccounts
+  TargetAccounts: TargetAccounts
+  FirstFailure: FirstFailure
+  LastFailure: LastFailure
+alertDetailsOverride:
+  alertDisplayNameFormat: "Brute force: {{FailedAttempts}} failed logons from {{IpAddress}} against {{Computer}}"
+  alertDescriptionFormat: "{{IpAddress}} failed {{FailedAttempts}} logons against {{DistinctAccounts}} account(s) on {{Computer}} between {{FirstFailure}} and {{LastFailure}}."
+  alertSeverityColumnName: null
+  alertTacticsColumnName: null
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT6H
+    matchingMethod: Selected
+    groupByEntities:
+      - IP
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.1.0
+kind: Scheduled

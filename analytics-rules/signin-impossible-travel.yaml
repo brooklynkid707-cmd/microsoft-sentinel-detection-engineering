@@ -1,0 +1,103 @@
+id: a4ff78be-8e29-4a19-aaae-b014ece1295c
+name: Entra ID - Impossible travel between consecutive sign-ins
+description: |
+  Orders each user's successful sign-ins by time and compares every pair of
+  consecutive sign-ins from different IPs. If the great-circle distance between
+  the two sign-in locations (geo_distance_2points on the LocationDetails
+  coordinates) divided by the elapsed time implies a speed above 900 km/h -
+  faster than a commercial flight - the pair is flagged. Pairs closer than
+  500 km are ignored to avoid city-level geolocation jitter. VPN egress
+  changes, mobile carrier NAT and cloud proxies are the main false positives;
+  add known egress IPs to the exclusion list before raising the speed limit.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: PT1H
+queryPeriod: P1D
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+  - CredentialAccess
+relevantTechniques:
+  - T1078
+  - T1078.004
+query: |
+  let MaxSpeedKmh = 900.0;        // commercial flight ~ 900 km/h
+  let MinDistanceKm = 500.0;      // ignore geolocation jitter inside a region
+  let KnownEgressIPs = dynamic(["203.0.113.10", "203.0.113.11"]);   // corporate VPN / proxy egress
+  SigninLogs
+  | where TimeGenerated > ago(1d)
+  | where ResultType == "0"                                   // successful sign-ins only
+  | where IPAddress !in (KnownEgressIPs)
+  | where isnotempty(LocationDetails.geoCoordinates.latitude)
+  | extend Latitude = toreal(LocationDetails.geoCoordinates.latitude),
+           Longitude = toreal(LocationDetails.geoCoordinates.longitude),
+           City = tostring(LocationDetails.city),
+           Country = tostring(LocationDetails.countryOrRegion)
+  | project TimeGenerated, UserPrincipalName, UserId, IPAddress, Latitude, Longitude,
+            City, Country, AppDisplayName, UserAgent
+  | sort by UserPrincipalName asc, TimeGenerated asc
+  | serialize
+  // Compare each sign-in to the previous row; only meaningful when it is the same user.
+  | extend PrevTime = prev(TimeGenerated), PrevUser = prev(UserPrincipalName),
+           PrevIP = prev(IPAddress), PrevLat = prev(Latitude), PrevLon = prev(Longitude),
+           PrevCity = prev(City), PrevCountry = prev(Country)
+  | where PrevUser == UserPrincipalName and PrevIP != IPAddress
+  | extend DistanceKm = geo_distance_2points(PrevLon, PrevLat, Longitude, Latitude) / 1000.0
+  | extend HoursBetween = todouble(datetime_diff('second', TimeGenerated, PrevTime)) / 3600.0
+  | where DistanceKm >= MinDistanceKm and HoursBetween > 0
+  | extend RequiredSpeedKmh = round(DistanceKm / HoursBetween, 0)
+  | where RequiredSpeedKmh > MaxSpeedKmh
+  | extend AccountName = tostring(split(UserPrincipalName, "@")[0]),
+           UPNSuffix = tostring(split(UserPrincipalName, "@")[1])
+  | project TimeGenerated, UserPrincipalName, AccountName, UPNSuffix, UserId,
+            FromIP = PrevIP, FromCity = PrevCity, FromCountry = PrevCountry, FromTime = PrevTime,
+            ToIP = IPAddress, ToCity = City, ToCountry = Country,
+            DistanceKm = round(DistanceKm, 0), HoursBetween = round(HoursBetween, 2),
+            RequiredSpeedKmh, AppDisplayName, UserAgent
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: UPNSuffix
+      - identifier: AadUserId
+        columnName: UserId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ToIP
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: FromIP
+customDetails:
+  FromLocation: FromCity
+  FromCountry: FromCountry
+  ToLocation: ToCity
+  ToCountry: ToCountry
+  DistanceKm: DistanceKm
+  HoursBetween: HoursBetween
+  RequiredSpeedKmh: RequiredSpeedKmh
+alertDetailsOverride:
+  alertDisplayNameFormat: "Impossible travel: {{UserPrincipalName}} {{FromCountry}} -> {{ToCountry}} ({{RequiredSpeedKmh}} km/h)"
+  alertDescriptionFormat: "{{UserPrincipalName}} signed in from {{FromCity}}, {{FromCountry}} ({{FromIP}}) and then from {{ToCity}}, {{ToCountry}} ({{ToIP}}) {{HoursBetween}} hours later - {{DistanceKm}} km apart."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

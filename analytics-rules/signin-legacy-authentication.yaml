@@ -1,0 +1,76 @@
+id: 368924f3-dfff-449c-9463-b0f0fbd5a087
+name: Entra ID - Successful sign-in using legacy authentication protocol
+description: |
+  Legacy protocols (IMAP, POP3, SMTP AUTH, Exchange ActiveSync basic auth,
+  "Other clients") cannot perform MFA, which makes them the preferred path for
+  password-spray and credential-stuffing tools. Any *successful* legacy sign-in
+  means a credential has been used with no second factor. The expected steady
+  state is zero after Conditional Access blocks legacy auth; until then this
+  rule produces an inventory to drive the block. Service mailboxes that still
+  need SMTP AUTH should be excluded by UPN rather than by protocol.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+  - DefenseEvasion
+relevantTechniques:
+  - T1078.004
+  - T1556.006
+query: |
+  // ClientAppUsed is the protocol family reported by Entra ID. Modern clients
+  // report "Browser" or "Mobile Apps and Desktop clients"; everything below
+  // bypasses MFA.
+  SigninLogs
+  | where ResultType == "0"
+  | where ClientAppUsed in ("Exchange ActiveSync", "IMAP4", "POP3", "SMTP", "Authenticated SMTP",
+                            "Other clients", "Exchange Web Services", "MAPI Over HTTP",
+                            "Offline Address Book", "Exchange Online PowerShell", "Autodiscover")
+  // Service mailboxes approved for SMTP AUTH relay (tracked in the tuning guide).
+  | where UserPrincipalName !in~ ("scanner@example.com", "alerts@example.com")
+  | extend AccountName = tostring(split(UserPrincipalName, "@")[0]),
+           UPNSuffix = tostring(split(UserPrincipalName, "@")[1])
+  | project TimeGenerated, UserPrincipalName, AccountName, UPNSuffix, UserId, IPAddress,
+            ClientAppUsed, AppDisplayName, UserAgent, Location
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: UPNSuffix
+      - identifier: AadUserId
+        columnName: UserId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress
+customDetails:
+  Protocol: ClientAppUsed
+  App: AppDisplayName
+  UserAgent: UserAgent
+  Location: Location
+alertDetailsOverride:
+  alertDisplayNameFormat: "Legacy auth ({{ClientAppUsed}}) sign-in by {{UserPrincipalName}}"
+  alertDescriptionFormat: "{{UserPrincipalName}} authenticated successfully over {{ClientAppUsed}} from {{IPAddress}} ({{Location}}) - no MFA possible on this protocol."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

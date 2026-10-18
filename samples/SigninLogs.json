@@ -1,0 +1,2975 @@
+[
+ {
+  "TimeGenerated": "2026-03-14T08:00:00.000Z",
+  "UserPrincipalName": "pwilson@example.com",
+  "UserDisplayName": "Pwilson",
+  "UserId": "00000000-0000-4000-8000-619838266629",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:00:20.000Z",
+  "UserPrincipalName": "pwilson@example.com",
+  "UserDisplayName": "Pwilson",
+  "UserId": "00000000-0000-4000-8000-619838266629",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:09:00.000Z",
+  "UserPrincipalName": "dmiller@example.com",
+  "UserDisplayName": "Dmiller",
+  "UserId": "00000000-0000-4000-8000-020941754910",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:18:00.000Z",
+  "UserPrincipalName": "dmiller@example.com",
+  "UserDisplayName": "Dmiller",
+  "UserId": "00000000-0000-4000-8000-020941754910",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:27:00.000Z",
+  "UserPrincipalName": "sokafor@example.com",
+  "UserDisplayName": "Sokafor",
+  "UserId": "00000000-0000-4000-8000-068838014525",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:30:00.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:36:00.000Z",
+  "UserPrincipalName": "bsmith@example.com",
+  "UserDisplayName": "Bsmith",
+  "UserId": "00000000-0000-4000-8000-735499604113",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:45:00.000Z",
+  "UserPrincipalName": "akhan@example.com",
+  "UserDisplayName": "Akhan",
+  "UserId": "00000000-0000-4000-8000-292916933459",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T08:54:00.000Z",
+  "UserPrincipalName": "pwilson@example.com",
+  "UserDisplayName": "Pwilson",
+  "UserId": "00000000-0000-4000-8000-619838266629",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:03:00.000Z",
+  "UserPrincipalName": "kreyes@example.com",
+  "UserDisplayName": "Kreyes",
+  "UserId": "00000000-0000-4000-8000-640233670313",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:12:00.000Z",
+  "UserPrincipalName": "tnguyen@example.com",
+  "UserDisplayName": "Tnguyen",
+  "UserId": "00000000-0000-4000-8000-636803338847",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:21:00.000Z",
+  "UserPrincipalName": "mchen@example.com",
+  "UserDisplayName": "Mchen",
+  "UserId": "00000000-0000-4000-8000-530967218808",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:30:00.000Z",
+  "UserPrincipalName": "mchen@example.com",
+  "UserDisplayName": "Mchen",
+  "UserId": "00000000-0000-4000-8000-530967218808",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:39:00.000Z",
+  "UserPrincipalName": "sokafor@example.com",
+  "UserDisplayName": "Sokafor",
+  "UserId": "00000000-0000-4000-8000-068838014525",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:39:20.000Z",
+  "UserPrincipalName": "sokafor@example.com",
+  "UserDisplayName": "Sokafor",
+  "UserId": "00000000-0000-4000-8000-068838014525",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:48:00.000Z",
+  "UserPrincipalName": "dmiller@example.com",
+  "UserDisplayName": "Dmiller",
+  "UserId": "00000000-0000-4000-8000-020941754910",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T09:57:00.000Z",
+  "UserPrincipalName": "ysato@example.com",
+  "UserDisplayName": "Ysato",
+  "UserId": "00000000-0000-4000-8000-489031293733",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:06:00.000Z",
+  "UserPrincipalName": "jdoe@example.com",
+  "UserDisplayName": "Jdoe",
+  "UserId": "00000000-0000-4000-8000-362368786758",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:15:00.000Z",
+  "UserPrincipalName": "evance@example.com",
+  "UserDisplayName": "Evance",
+  "UserId": "00000000-0000-4000-8000-505396112653",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:15:00.000Z",
+  "UserPrincipalName": "jdoe@example.com",
+  "UserDisplayName": "Jdoe",
+  "UserId": "00000000-0000-4000-8000-362368786758",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:15:12.000Z",
+  "UserPrincipalName": "bsmith@example.com",
+  "UserDisplayName": "Bsmith",
+  "UserId": "00000000-0000-4000-8000-735499604113",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:15:24.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:15:36.000Z",
+  "UserPrincipalName": "pwilson@example.com",
+  "UserDisplayName": "Pwilson",
+  "UserId": "00000000-0000-4000-8000-619838266629",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:15:48.000Z",
+  "UserPrincipalName": "mchen@example.com",
+  "UserDisplayName": "Mchen",
+  "UserId": "00000000-0000-4000-8000-530967218808",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:16:00.000Z",
+  "UserPrincipalName": "rgarcia@example.com",
+  "UserDisplayName": "Rgarcia",
+  "UserId": "00000000-0000-4000-8000-366088388465",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:16:12.000Z",
+  "UserPrincipalName": "akhan@example.com",
+  "UserDisplayName": "Akhan",
+  "UserId": "00000000-0000-4000-8000-292916933459",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:16:24.000Z",
+  "UserPrincipalName": "tnguyen@example.com",
+  "UserDisplayName": "Tnguyen",
+  "UserId": "00000000-0000-4000-8000-636803338847",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:16:36.000Z",
+  "UserPrincipalName": "sokafor@example.com",
+  "UserDisplayName": "Sokafor",
+  "UserId": "00000000-0000-4000-8000-068838014525",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:16:48.000Z",
+  "UserPrincipalName": "dmiller@example.com",
+  "UserDisplayName": "Dmiller",
+  "UserId": "00000000-0000-4000-8000-020941754910",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:17:00.000Z",
+  "UserPrincipalName": "evance@example.com",
+  "UserDisplayName": "Evance",
+  "UserId": "00000000-0000-4000-8000-505396112653",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:17:12.000Z",
+  "UserPrincipalName": "hpatel@example.com",
+  "UserDisplayName": "Hpatel",
+  "UserId": "00000000-0000-4000-8000-581103075036",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:17:24.000Z",
+  "UserPrincipalName": "kreyes@example.com",
+  "UserDisplayName": "Kreyes",
+  "UserId": "00000000-0000-4000-8000-640233670313",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:17:36.000Z",
+  "UserPrincipalName": "olarsen@example.com",
+  "UserDisplayName": "Olarsen",
+  "UserId": "00000000-0000-4000-8000-149423675560",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:17:48.000Z",
+  "UserPrincipalName": "ysato@example.com",
+  "UserDisplayName": "Ysato",
+  "UserId": "00000000-0000-4000-8000-489031293733",
+  "IPAddress": "198.51.100.77",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Other clients",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:24:00.000Z",
+  "UserPrincipalName": "dmiller@example.com",
+  "UserDisplayName": "Dmiller",
+  "UserId": "00000000-0000-4000-8000-020941754910",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:33:00.000Z",
+  "UserPrincipalName": "evance@example.com",
+  "UserDisplayName": "Evance",
+  "UserId": "00000000-0000-4000-8000-505396112653",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:40:00.000Z",
+  "UserPrincipalName": "pwilson@example.com",
+  "UserDisplayName": "Pwilson",
+  "UserId": "00000000-0000-4000-8000-619838266629",
+  "IPAddress": "198.51.100.23",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "IMAP4",
+  "UserAgent": "BAV2ROPC",
+  "Location": "NG",
+  "LocationDetails": {
+   "city": "Lagos",
+   "state": "Lagos",
+   "countryOrRegion": "NG",
+   "geoCoordinates": {
+    "latitude": 6.5244,
+    "longitude": 3.3792
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "singleFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:42:00.000Z",
+  "UserPrincipalName": "akhan@example.com",
+  "UserDisplayName": "Akhan",
+  "UserId": "00000000-0000-4000-8000-292916933459",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T10:51:00.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:00:00.000Z",
+  "UserPrincipalName": "bsmith@example.com",
+  "UserDisplayName": "Bsmith",
+  "UserId": "00000000-0000-4000-8000-735499604113",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:09:00.000Z",
+  "UserPrincipalName": "tnguyen@example.com",
+  "UserDisplayName": "Tnguyen",
+  "UserId": "00000000-0000-4000-8000-636803338847",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:18:00.000Z",
+  "UserPrincipalName": "mchen@example.com",
+  "UserDisplayName": "Mchen",
+  "UserId": "00000000-0000-4000-8000-530967218808",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:27:00.000Z",
+  "UserPrincipalName": "cbaker@example.com",
+  "UserDisplayName": "Cbaker",
+  "UserId": "00000000-0000-4000-8000-591243692852",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:36:00.000Z",
+  "UserPrincipalName": "mchen@example.com",
+  "UserDisplayName": "Mchen",
+  "UserId": "00000000-0000-4000-8000-530967218808",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:45:00.000Z",
+  "UserPrincipalName": "olarsen@example.com",
+  "UserDisplayName": "Olarsen",
+  "UserId": "00000000-0000-4000-8000-149423675560",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:54:00.000Z",
+  "UserPrincipalName": "jdoe@example.com",
+  "UserDisplayName": "Jdoe",
+  "UserId": "00000000-0000-4000-8000-362368786758",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T11:54:20.000Z",
+  "UserPrincipalName": "jdoe@example.com",
+  "UserDisplayName": "Jdoe",
+  "UserId": "00000000-0000-4000-8000-362368786758",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:03:00.000Z",
+  "UserPrincipalName": "hpatel@example.com",
+  "UserDisplayName": "Hpatel",
+  "UserId": "00000000-0000-4000-8000-581103075036",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:12:00.000Z",
+  "UserPrincipalName": "bsmith@example.com",
+  "UserDisplayName": "Bsmith",
+  "UserId": "00000000-0000-4000-8000-735499604113",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:21:00.000Z",
+  "UserPrincipalName": "tnguyen@example.com",
+  "UserDisplayName": "Tnguyen",
+  "UserId": "00000000-0000-4000-8000-636803338847",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:21:20.000Z",
+  "UserPrincipalName": "tnguyen@example.com",
+  "UserDisplayName": "Tnguyen",
+  "UserId": "00000000-0000-4000-8000-636803338847",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:30:00.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:39:00.000Z",
+  "UserPrincipalName": "sokafor@example.com",
+  "UserDisplayName": "Sokafor",
+  "UserId": "00000000-0000-4000-8000-068838014525",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:48:00.000Z",
+  "UserPrincipalName": "akhan@example.com",
+  "UserDisplayName": "Akhan",
+  "UserId": "00000000-0000-4000-8000-292916933459",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:57:00.000Z",
+  "UserPrincipalName": "ysato@example.com",
+  "UserDisplayName": "Ysato",
+  "UserId": "00000000-0000-4000-8000-489031293733",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T12:57:20.000Z",
+  "UserPrincipalName": "ysato@example.com",
+  "UserDisplayName": "Ysato",
+  "UserId": "00000000-0000-4000-8000-489031293733",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:00:00.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user did not respond to mobile app notification"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:01:35.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:03:10.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:04:45.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user did not respond to mobile app notification"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:06:00.000Z",
+  "UserPrincipalName": "bsmith@example.com",
+  "UserDisplayName": "Bsmith",
+  "UserId": "00000000-0000-4000-8000-735499604113",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:06:20.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:07:55.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:09:30.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user did not respond to mobile app notification"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:11:05.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:12:40.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:14:15.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user did not respond to mobile app notification"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:15:00.000Z",
+  "UserPrincipalName": "evance@example.com",
+  "UserDisplayName": "Evance",
+  "UserId": "00000000-0000-4000-8000-505396112653",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:15:50.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:17:25.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "500121",
+  "ResultDescription": "MFA denied; user declined the authentication",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 500121,
+   "additionalDetails": "MFA denied; user declined the authentication"
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:21:00.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.99",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "GB",
+  "LocationDetails": {
+   "city": "London",
+   "state": "England",
+   "countryOrRegion": "GB",
+   "geoCoordinates": {
+    "latitude": 51.5074,
+    "longitude": -0.1278
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "high",
+  "RiskLevelAggregated": "high",
+  "RiskState": "atRisk",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [
+   "unfamiliarFeatures",
+   "anonymizedIPAddress"
+  ],
+  "ConditionalAccessStatus": "notApplied",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:24:00.000Z",
+  "UserPrincipalName": "dmiller@example.com",
+  "UserDisplayName": "Dmiller",
+  "UserId": "00000000-0000-4000-8000-020941754910",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:33:00.000Z",
+  "UserPrincipalName": "cbaker@example.com",
+  "UserDisplayName": "Cbaker",
+  "UserId": "00000000-0000-4000-8000-591243692852",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:42:00.000Z",
+  "UserPrincipalName": "akhan@example.com",
+  "UserDisplayName": "Akhan",
+  "UserId": "00000000-0000-4000-8000-292916933459",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T13:51:00.000Z",
+  "UserPrincipalName": "dmiller@example.com",
+  "UserDisplayName": "Dmiller",
+  "UserId": "00000000-0000-4000-8000-020941754910",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:00:00.000Z",
+  "UserPrincipalName": "pwilson@example.com",
+  "UserDisplayName": "Pwilson",
+  "UserId": "00000000-0000-4000-8000-619838266629",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:09:00.000Z",
+  "UserPrincipalName": "cbaker@example.com",
+  "UserDisplayName": "Cbaker",
+  "UserId": "00000000-0000-4000-8000-591243692852",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:18:00.000Z",
+  "UserPrincipalName": "ysato@example.com",
+  "UserDisplayName": "Ysato",
+  "UserId": "00000000-0000-4000-8000-489031293733",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:27:00.000Z",
+  "UserPrincipalName": "akhan@example.com",
+  "UserDisplayName": "Akhan",
+  "UserId": "00000000-0000-4000-8000-292916933459",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:36:00.000Z",
+  "UserPrincipalName": "sokafor@example.com",
+  "UserDisplayName": "Sokafor",
+  "UserId": "00000000-0000-4000-8000-068838014525",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:45:00.000Z",
+  "UserPrincipalName": "sokafor@example.com",
+  "UserDisplayName": "Sokafor",
+  "UserId": "00000000-0000-4000-8000-068838014525",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:54:00.000Z",
+  "UserPrincipalName": "cbaker@example.com",
+  "UserDisplayName": "Cbaker",
+  "UserId": "00000000-0000-4000-8000-591243692852",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T14:54:20.000Z",
+  "UserPrincipalName": "cbaker@example.com",
+  "UserDisplayName": "Cbaker",
+  "UserId": "00000000-0000-4000-8000-591243692852",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "50126",
+  "ResultDescription": "Error validating credentials due to invalid username or password.",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 50126,
+   "additionalDetails": "Error validating credentials due to invalid username or password."
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T15:03:00.000Z",
+  "UserPrincipalName": "cbaker@example.com",
+  "UserDisplayName": "Cbaker",
+  "UserId": "00000000-0000-4000-8000-591243692852",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T15:12:00.000Z",
+  "UserPrincipalName": "mchen@example.com",
+  "UserDisplayName": "Mchen",
+  "UserId": "00000000-0000-4000-8000-530967218808",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T15:21:00.000Z",
+  "UserPrincipalName": "pwilson@example.com",
+  "UserDisplayName": "Pwilson",
+  "UserId": "00000000-0000-4000-8000-619838266629",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T15:30:00.000Z",
+  "UserPrincipalName": "evance@example.com",
+  "UserDisplayName": "Evance",
+  "UserId": "00000000-0000-4000-8000-505396112653",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T15:39:00.000Z",
+  "UserPrincipalName": "akhan@example.com",
+  "UserDisplayName": "Akhan",
+  "UserId": "00000000-0000-4000-8000-292916933459",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "Chicago",
+   "state": "Illinois",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 41.8781,
+    "longitude": -87.6298
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T15:48:00.000Z",
+  "UserPrincipalName": "hpatel@example.com",
+  "UserDisplayName": "Hpatel",
+  "UserId": "00000000-0000-4000-8000-581103075036",
+  "IPAddress": "203.0.113.10",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ },
+ {
+  "TimeGenerated": "2026-03-14T15:57:00.000Z",
+  "UserPrincipalName": "ljones@example.com",
+  "UserDisplayName": "Ljones",
+  "UserId": "00000000-0000-4000-8000-874832525092",
+  "IPAddress": "203.0.113.11",
+  "ResultType": "0",
+  "ResultDescription": "",
+  "AppDisplayName": "Office 365 Exchange Online",
+  "ClientAppUsed": "Browser",
+  "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/124.0",
+  "Location": "US",
+  "LocationDetails": {
+   "city": "New York",
+   "state": "New York",
+   "countryOrRegion": "US",
+   "geoCoordinates": {
+    "latitude": 40.7128,
+    "longitude": -74.006
+   }
+  },
+  "Status": {
+   "errorCode": 0,
+   "additionalDetails": ""
+  },
+  "RiskLevelDuringSignIn": "none",
+  "RiskLevelAggregated": "none",
+  "RiskState": "none",
+  "RiskDetail": "none",
+  "RiskEventTypes_V2": [],
+  "ConditionalAccessStatus": "success",
+  "AuthenticationRequirement": "multiFactorAuthentication"
+ }
+]

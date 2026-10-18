@@ -1,0 +1,96 @@
+id: 49f13397-6ce1-4aab-abde-cb38390dda26
+name: Firewall - Periodic outbound beaconing to a single external destination
+description: |
+  Command-and-control implants check in on a fixed timer with a small amount
+  of jitter. On firewall logs ingested through CommonSecurityLog (CEF) this
+  shows up as one internal source talking to one external IP:port at a very
+  regular interval. The rule orders connections per (source, destination,
+  port), computes the gap between consecutive connections, and alerts when
+  there are at least 20 connections whose interval has a coefficient of
+  variation below 10% and an average between 30 seconds and one hour. Update
+  checkers, NTP and monitoring agents are the main false positives; they are
+  removed by destination allow-list rather than by widening the jitter band.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: CEF
+    dataTypes:
+      - CommonSecurityLog
+queryFrequency: PT1H
+queryPeriod: P1D
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CommandAndControl
+relevantTechniques:
+  - T1071
+  - T1071.001
+  - T1573
+query: |
+  let TimeFrame = 1d;
+  let MinConnections = 20;
+  let MaxJitterPct = 10.0;
+  let AllowedDestinations = dynamic(["203.0.113.50", "203.0.113.51"]);   // patch / monitoring endpoints
+  CommonSecurityLog
+  | where TimeGenerated > ago(TimeFrame)
+  | where DeviceAction !in~ ("deny", "drop", "block", "reset-both", "reset-client", "reset-server")
+  | where isnotempty(SourceIP) and isnotempty(DestinationIP)
+  | where ipv4_is_private(SourceIP) and not(ipv4_is_private(DestinationIP))
+  | where DestinationIP !in (AllowedDestinations)
+  | where DestinationPort !in (53, 123)       // DNS / NTP are naturally periodic
+  | project TimeGenerated, SourceIP, DestinationIP, DestinationPort, DeviceVendor, DeviceProduct, SentBytes
+  | sort by SourceIP asc, DestinationIP asc, DestinationPort asc, TimeGenerated asc
+  | serialize
+  | extend PrevTime = prev(TimeGenerated, 1), PrevSrc = prev(SourceIP, 1),
+           PrevDst = prev(DestinationIP, 1), PrevPort = prev(DestinationPort, 1)
+  | where SourceIP == PrevSrc and DestinationIP == PrevDst and DestinationPort == PrevPort
+  | extend DeltaSeconds = datetime_diff('second', TimeGenerated, PrevTime)
+  | where DeltaSeconds > 0
+  | summarize Connections = count(),
+              AvgDeltaSec = avg(DeltaSeconds),
+              StdDeltaSec = stdev(DeltaSeconds),
+              MinDeltaSec = min(DeltaSeconds),
+              MaxDeltaSec = max(DeltaSeconds),
+              TotalSentBytes = sum(SentBytes),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by SourceIP, DestinationIP, DestinationPort, DeviceVendor
+  | where Connections >= MinConnections
+  | extend JitterPct = round(iff(AvgDeltaSec > 0, (StdDeltaSec / AvgDeltaSec) * 100.0, 100.0), 1)
+  | where JitterPct < MaxJitterPct
+  | where AvgDeltaSec between (30.0 .. 3600.0)
+  | extend AvgDeltaSec = round(AvgDeltaSec, 1)
+  | project FirstSeen, LastSeen, SourceIP, DestinationIP, DestinationPort, Connections,
+            AvgDeltaSec, JitterPct, MinDeltaSec, MaxDeltaSec, TotalSentBytes, DeviceVendor
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: SourceIP
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: DestinationIP
+customDetails:
+  Connections: Connections
+  AvgIntervalSec: AvgDeltaSec
+  JitterPct: JitterPct
+  DestinationPort: DestinationPort
+  TotalSentBytes: TotalSentBytes
+alertDetailsOverride:
+  alertDisplayNameFormat: "Beaconing: {{SourceIP}} -> {{DestinationIP}}:{{DestinationPort}} every {{AvgDeltaSec}}s"
+  alertDescriptionFormat: "{{SourceIP}} connected to {{DestinationIP}}:{{DestinationPort}} {{Connections}} times with an average interval of {{AvgDeltaSec}} seconds and {{JitterPct}}% jitter between {{FirstSeen}} and {{LastSeen}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - IP
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

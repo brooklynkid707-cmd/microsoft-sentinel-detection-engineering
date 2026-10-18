@@ -1,0 +1,68 @@
+id: 5f9f84c7-0751-4179-9cbd-09598a9da2a0
+name: Windows - Security event log cleared (1102)
+description: |
+  Event ID 1102 is written by the Windows Event Log service itself when the
+  Security log is cleared, and it records who did it. Legitimate clears are rare
+  (usually a scheduled maintenance task or a forensic image being reset), so
+  every occurrence deserves a ticket. Because the event is generated after the
+  clear, it is also the last chance to see anti-forensics before an attacker
+  moves on; the SOP for this rule is to pull the host's AMA buffer and
+  Defender timeline immediately.
+severity: High
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT15M
+queryPeriod: PT15M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1070
+  - T1070.001
+query: |
+  // 1102 = "The audit log was cleared". SubjectUserName is the account that
+  // issued the clear. There is no benign reason for this on a production host
+  // outside a change window, so no further filtering is applied.
+  SecurityEvent
+  | where EventID == 1102
+  | project TimeGenerated, Computer, EventID, Activity,
+            SubjectUserName, SubjectDomainName, SubjectLogonId, SubjectUserSid
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: SubjectUserName
+      - identifier: NTDomain
+        columnName: SubjectDomainName
+      - identifier: Sid
+        columnName: SubjectUserSid
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+customDetails:
+  ClearedBy: SubjectUserName
+  LogonId: SubjectLogonId
+alertDetailsOverride:
+  alertDisplayNameFormat: "Security log cleared on {{Computer}} by {{SubjectUserName}}"
+  alertDescriptionFormat: "The Windows Security event log on {{Computer}} was cleared by {{SubjectDomainName}}\\{{SubjectUserName}} at {{TimeGenerated}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: false
+    reopenClosedIncident: false
+    lookbackDuration: PT5H
+    matchingMethod: AllEntities
+    groupByEntities: []
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

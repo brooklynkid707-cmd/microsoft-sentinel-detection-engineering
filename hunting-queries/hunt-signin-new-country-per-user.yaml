@@ -1,0 +1,48 @@
+id: 49c85534-c2f3-4b41-aab3-18ea010c6d92
+name: Hunt - First successful sign-in from a country never seen for the user
+description: |
+  Builds each user's set of sign-in countries over the previous 30 days and
+  lists sign-ins in the last 24 hours from a country not in that set. Less
+  strict than impossible travel (no speed calculation) and useful for
+  catching token replay where the attacker waits before using the session.
+  Expect hits from travelling staff; the AppDisplayName and UserAgent columns
+  usually make the benign ones obvious.
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+tactics:
+  - InitialAccess
+relevantTechniques:
+  - T1078.004
+query: |
+  let Baseline = SigninLogs
+  | where TimeGenerated between (ago(30d) .. ago(1d))
+  | where ResultType == "0"
+  | extend Country = tostring(LocationDetails.countryOrRegion)
+  | where isnotempty(Country)
+  | summarize KnownCountries = make_set(Country) by UserPrincipalName;
+  SigninLogs
+  | where TimeGenerated > ago(1d)
+  | where ResultType == "0"
+  | extend Country = tostring(LocationDetails.countryOrRegion),
+           City = tostring(LocationDetails.city)
+  | where isnotempty(Country)
+  | join kind=leftouter Baseline on UserPrincipalName
+  | where isempty(KnownCountries) or set_has_element(KnownCountries, Country) == false
+  | summarize Signins = count(),
+              IPs = make_set(IPAddress, 5),
+              Apps = make_set(AppDisplayName, 5),
+              UserAgents = make_set(UserAgent, 3),
+              FirstSeen = min(TimeGenerated)
+      by UserPrincipalName, UserId, Country, City, KnownCountriesText = tostring(KnownCountries)
+  | sort by FirstSeen desc
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserPrincipalName
+      - identifier: AadUserId
+        columnName: UserId
+version: 1.0.0
+kind: hunting

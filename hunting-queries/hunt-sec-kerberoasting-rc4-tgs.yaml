@@ -1,0 +1,47 @@
+id: 97705722-b821-4b9f-8db1-d7669c8ecbed
+name: Hunt - Kerberoasting - RC4 service ticket requests for many SPNs
+description: |
+  Kerberoasting requests TGS tickets for service accounts and cracks them
+  offline. Tools default to RC4 (TicketEncryptionType 0x17) because it is
+  the fastest to crack, and request tickets for many SPNs in a short burst.
+  4769 is extremely high volume on a domain controller, so this stays a hunt:
+  it aggregates per requesting account and surfaces those asking for 5 or
+  more distinct services with RC4 inside an hour. Legacy applications that
+  only support RC4 will appear; they are normally the same one or two SPNs
+  every day, not a wide fan-out.
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1558.003
+query: |
+  SecurityEvent
+  | where TimeGenerated > ago(7d)
+  | where EventID == 4769
+  | where TicketEncryptionType == "0x17"       // RC4-HMAC
+  | where Status == "0x0"
+  | where ServiceName !endswith "$" and ServiceName !~ "krbtgt"
+  | where TargetUserName !endswith "$"
+  | summarize DistinctServices = dcount(ServiceName),
+              Services = make_set(ServiceName, 20),
+              Requests = count(),
+              SourceIPs = make_set(IpAddress, 5)
+      by TargetUserName, TargetDomainName, Computer, bin(TimeGenerated, 1h)
+  | where DistinctServices >= 5
+  | sort by DistinctServices desc
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: TargetUserName
+      - identifier: NTDomain
+        columnName: TargetDomainName
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+version: 1.0.0
+kind: hunting

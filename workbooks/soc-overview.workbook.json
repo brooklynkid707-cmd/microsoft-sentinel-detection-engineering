@@ -1,0 +1,338 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# SOC overview\n\nIncident load, response times, noisiest entities, authentication failure trend and ATT&CK tactic coverage for the selected workspace and time range. All tiles are driven by the `SecurityIncident`, `SecurityAlert`, `SecurityEvent` and `SigninLogs` tables that the detection rules in this repository populate."
+      },
+      "name": "header"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "parameters": [
+          {
+            "id": "6b1a2c3d-0001-4a1b-9c2d-000000000001",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "isRequired": true,
+            "multiSelect": false,
+            "query": "resources\n| where type =~ 'microsoft.operationalinsights/workspaces'\n| project id, name\n| order by name asc",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "6b1a2c3d-0002-4a1b-9c2d-000000000002",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 604800000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ]
+            }
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityIncident\n| summarize arg_max(TimeGenerated, *) by IncidentNumber\n| summarize Incidents = count() by Severity\n| extend SortOrder = case(Severity == \"High\", 1, Severity == \"Medium\", 2, Severity == \"Low\", 3, 4)\n| sort by SortOrder asc\n| project Severity, Incidents\n",
+        "size": 1,
+        "title": "Incidents by severity",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "piechart",
+        "chartSettings": {
+          "seriesLabelSettings": [
+            {
+              "seriesName": "High",
+              "color": "redBright"
+            },
+            {
+              "seriesName": "Medium",
+              "color": "orange"
+            },
+            {
+              "seriesName": "Low",
+              "color": "yellow"
+            },
+            {
+              "seriesName": "Informational",
+              "color": "gray"
+            }
+          ]
+        }
+      },
+      "name": "incidents-by-severity",
+      "customWidth": "33"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityIncident\n| summarize arg_max(TimeGenerated, *) by IncidentNumber\n| summarize Incidents = count() by Status\n| sort by Incidents desc\n",
+        "size": 1,
+        "title": "Incidents by status",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "barchart"
+      },
+      "name": "incidents-by-status",
+      "customWidth": "33"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "// MTTA = time from incident creation to the first time an analyst set it Active.\n// MTTR = time from creation to Closed. Both are medians to resist outliers.\nlet FirstActive = SecurityIncident\n| where Status == \"Active\"\n| summarize FirstActiveTime = min(TimeGenerated) by IncidentNumber;\nSecurityIncident\n| summarize arg_max(TimeGenerated, *) by IncidentNumber\n| join kind=leftouter FirstActive on IncidentNumber\n| extend AckMinutes = datetime_diff('minute', FirstActiveTime, CreatedTime),\n         ResolveMinutes = iff(Status == \"Closed\", datetime_diff('minute', ClosedTime, CreatedTime), int(null))\n| summarize [\"MTTA (median, min)\"] = percentile(AckMinutes, 50),\n            [\"MTTR (median, min)\"] = percentile(ResolveMinutes, 50),\n            [\"Closed\"] = countif(Status == \"Closed\"),\n            [\"Open\"] = countif(Status != \"Closed\")\n",
+        "size": 4,
+        "title": "MTTA / MTTR",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "tiles",
+        "tileSettings": {
+          "showBorder": true,
+          "titleContent": {
+            "columnMatch": "MTTA (median, min)",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "blue"
+            }
+          },
+          "leftContent": {
+            "columnMatch": "MTTR (median, min)",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "green"
+            }
+          },
+          "rightContent": {
+            "columnMatch": "Open",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "orange"
+            }
+          },
+          "secondaryContent": {
+            "columnMatch": "Closed",
+            "formatter": 12
+          }
+        }
+      },
+      "name": "mtta-/-mttr",
+      "customWidth": "34"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityIncident\n| summarize arg_max(TimeGenerated, *) by IncidentNumber\n| summarize Incidents = count() by bin(CreatedTime, 1d), Severity\n| sort by CreatedTime asc\n",
+        "size": 0,
+        "title": "Incidents created per day",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "timechart"
+      },
+      "name": "incidents-created-per-day",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where ProviderName == \"ASI Scheduled Alerts\"\n| summarize Alerts = count() by AlertName\n| top 10 by Alerts desc\n",
+        "size": 0,
+        "title": "Top 10 firing rules",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "barchart",
+        "chartSettings": {
+          "xAxis": "AlertName",
+          "yAxis": [
+            "Alerts"
+          ]
+        }
+      },
+      "name": "top-10-firing-rules",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "// Entities are a JSON array on the alert; pull Account, Host and IP names out.\nSecurityAlert\n| where TimeGenerated > ago(14d)\n| extend EntityList = parse_json(Entities)\n| mv-expand Entity = EntityList\n| extend EntityType = tostring(Entity.Type)\n| extend EntityName = case(\n      EntityType == \"account\", strcat(tostring(Entity.NTDomain), \"\\\\\", tostring(Entity.Name)),\n      EntityType == \"host\", tostring(Entity.HostName),\n      EntityType == \"ip\", tostring(Entity.Address),\n      \"\")\n| where isnotempty(EntityName) and EntityName != \"\\\\\"\n| summarize Alerts = count(), DistinctRules = dcount(AlertName), Rules = make_set(AlertName, 5) by EntityType, EntityName\n| top 15 by Alerts desc\n",
+        "size": 0,
+        "title": "Top alerted entities",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Alerts",
+              "formatter": 4,
+              "formatOptions": {
+                "palette": "red"
+              }
+            }
+          ],
+          "sortBy": [
+            {
+              "itemKey": "Alerts",
+              "sortOrder": 2
+            }
+          ]
+        }
+      },
+      "name": "top-alerted-entities",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "union isfuzzy=true\n    (SecurityEvent | where EventID == 4625 | summarize Failures = count() by bin(TimeGenerated, 1h) | extend Source = \"Windows 4625\"),\n    (SigninLogs | where ResultType in (\"50126\", \"50053\", \"50055\", \"50057\", \"500121\") | summarize Failures = count() by bin(TimeGenerated, 1h) | extend Source = \"Entra ID sign-in\")\n| sort by TimeGenerated asc\n",
+        "size": 0,
+        "title": "Authentication failures trend",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "timechart"
+      },
+      "name": "authentication-failures-trend",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "// Which ATT&CK tactics are producing alerts - compare with docs/ATTACK-COVERAGE.md\nSecurityAlert\n| where ProviderName == \"ASI Scheduled Alerts\"\n| where isnotempty(Tactics)\n| mv-expand Tactic = split(Tactics, \",\")\n| extend Tactic = trim(\" \", tostring(Tactic))\n| summarize Alerts = count(), Rules = dcount(AlertName) by Tactic\n| sort by Alerts desc\n",
+        "size": 0,
+        "title": "ATT&CK tactic coverage (alerts and distinct rules per tactic)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "barchart",
+        "chartSettings": {
+          "xAxis": "Tactic",
+          "yAxis": [
+            "Alerts",
+            "Rules"
+          ]
+        }
+      },
+      "name": "att&ck-tactic-coverage-(alerts-and-distinct-rules-per-tactic)",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "// Rules that exist but have not fired - candidates for a fidelity review.\nlet Fired = SecurityAlert\n| where ProviderName == \"ASI Scheduled Alerts\"\n| summarize LastFired = max(TimeGenerated), Alerts = count() by AlertName;\nSecurityAlert\n| where ProviderName == \"ASI Scheduled Alerts\"\n| distinct AlertName\n| join kind=leftouter Fired on AlertName\n| project Rule = AlertName, Alerts = coalesce(Alerts, 0), LastFired\n| sort by Alerts asc\n",
+        "size": 0,
+        "title": "Rule activity (least active first)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table"
+      },
+      "name": "rule-activity-(least-active-first)",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityIncident\n| summarize arg_max(TimeGenerated, *) by IncidentNumber\n| where Status == \"Closed\"\n| summarize Incidents = count() by Classification, ClassificationReason\n| sort by Incidents desc\n",
+        "size": 0,
+        "title": "Closed incident classification (true / false positive)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table"
+      },
+      "name": "closed-incident-classification-(true-/-false-positive)",
+      "customWidth": "50"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "styleSettings": {
+    "paddingStyle": "narrow"
+  },
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

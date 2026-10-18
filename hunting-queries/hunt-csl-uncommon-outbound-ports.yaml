@@ -1,0 +1,46 @@
+id: 6a4d6c6e-2d1e-4d2a-9c3f-8f2e5b7a1c01
+name: Hunt - Outbound connections on uncommon ports with large upload volume
+description: |
+  Exfiltration and C2 frequently use non-standard ports to avoid proxy
+  inspection. This hunt takes allowed outbound firewall sessions from
+  CommonSecurityLog, drops the well-known web/mail/DNS/VPN ports, and ranks
+  internal hosts by bytes sent per destination. Large uploads to a single
+  external IP on an odd port over several days is the pattern to chase.
+requiredDataConnectors:
+  - connectorId: CEF
+    dataTypes:
+      - CommonSecurityLog
+tactics:
+  - CommandAndControl
+  - Exfiltration
+relevantTechniques:
+  - T1571
+  - T1048
+query: |
+  let CommonPorts = dynamic([80, 443, 25, 587, 465, 993, 995, 53, 123, 22, 500, 4500, 1194, 8080, 8443]);
+  CommonSecurityLog
+  | where TimeGenerated > ago(7d)
+  | where DeviceAction !in~ ("deny", "drop", "block")
+  | where ipv4_is_private(SourceIP) and not(ipv4_is_private(DestinationIP))
+  | where DestinationPort !in (CommonPorts)
+  | summarize Sessions = count(),
+              SentMB = round(sum(SentBytes) / 1048576.0, 2),
+              ReceivedMB = round(sum(ReceivedBytes) / 1048576.0, 2),
+              Days = dcount(bin(TimeGenerated, 1d)),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by SourceIP, DestinationIP, DestinationPort, Protocol
+  | where SentMB >= 50
+  | extend UploadRatio = round(SentMB / (ReceivedMB + 0.01), 1)
+  | sort by SentMB desc
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: SourceIP
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: DestinationIP
+version: 1.0.0
+kind: hunting

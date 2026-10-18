@@ -1,0 +1,103 @@
+id: 3a3a45c4-0489-41bc-9c59-42397e5077b1
+name: Azure - Key Vault secret/key retrieval anomaly versus 14-day baseline
+description: |
+  Key Vault diagnostic logs (AzureDiagnostics, ResourceProvider
+  MICROSOFT.KEYVAULT) record every SecretGet / KeyGet / CertificateGet and
+  List call with the caller identity. This rule builds a per-caller,
+  per-vault hourly baseline over the previous 14 days and alerts when the
+  last hour exceeds five times that baseline plus a floor of 20 operations,
+  or when a caller that has never touched the vault before reads 5 or more
+  secrets. A sudden List followed by many Gets is the classic "dump the
+  vault" pattern after a managed identity or service principal is
+  compromised. New deployments legitimately cause first-time access; check
+  the caller against the deployment pipeline's identity before escalating.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureKeyVault
+    dataTypes:
+      - KeyVaults
+queryFrequency: PT1H
+queryPeriod: P14D
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1555
+  - T1552
+query: |
+  let BaselineWindow = 14d;
+  let DetectionWindow = 1h;
+  let BaselineHours = 14.0 * 24.0;
+  let NewCallerFloor = 5;
+  let KeyVaultReads = AzureDiagnostics
+  | where ResourceProvider == "MICROSOFT.KEYVAULT"
+  | where OperationName in ("SecretGet", "KeyGet", "CertificateGet", "SecretList", "KeyList", "CertificateList")
+  | where ResultType == "Success"
+  // Caller is a UPN for users, an app id for service principals / managed identities.
+  | extend Caller = coalesce(identity_claim_http_schemas_xmlsoap_org_ws_2005_05_identity_claims_upn_s,
+                             identity_claim_appid_g,
+                             identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g)
+  | extend VaultName = tostring(split(_ResourceId, "/")[8])
+  | project TimeGenerated, Caller, CallerIPAddress, VaultName, OperationName, SecretId = id_s, ResourceId = _ResourceId;
+  let Baseline = KeyVaultReads
+  | where TimeGenerated between (ago(BaselineWindow) .. ago(DetectionWindow))
+  | summarize BaselineOps = count(), BaselineDays = dcount(bin(TimeGenerated, 1d)) by Caller, VaultName
+  | extend BaselineHourly = todouble(BaselineOps) / BaselineHours;
+  KeyVaultReads
+  | where TimeGenerated > ago(DetectionWindow)
+  | summarize RecentOps = count(),
+              DistinctSecrets = dcount(SecretId),
+              Operations = make_set(OperationName, 6),
+              SecretsSample = make_set(SecretId, 10),
+              CallerIPs = make_set(CallerIPAddress, 5),
+              FirstSeen = min(TimeGenerated),
+              LastSeen = max(TimeGenerated)
+      by Caller, VaultName, ResourceId
+  | join kind=leftouter Baseline on Caller, VaultName
+  | extend NewCaller = isempty(BaselineOps)
+  | extend ExpectedOps = round(coalesce(BaselineHourly, 0.0) * 5.0 + 20.0, 1)
+  | where (NewCaller and DistinctSecrets >= NewCallerFloor)
+      or (not(NewCaller) and RecentOps > ExpectedOps)
+  | extend CallerIP = tostring(CallerIPs[0])
+  | project FirstSeen, LastSeen, Caller, CallerIP, CallerIPs, VaultName, ResourceId, RecentOps,
+            DistinctSecrets, ExpectedOps, NewCaller, Operations, SecretsSample
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Caller
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: CallerIP
+  - entityType: AzureResource
+    fieldMappings:
+      - identifier: ResourceId
+        columnName: ResourceId
+customDetails:
+  Vault: VaultName
+  RecentOps: RecentOps
+  ExpectedOps: ExpectedOps
+  DistinctSecrets: DistinctSecrets
+  NewCaller: NewCaller
+  Operations: Operations
+alertDetailsOverride:
+  alertDisplayNameFormat: "Key Vault anomaly: {{Caller}} read {{DistinctSecrets}} secrets from {{VaultName}}"
+  alertDescriptionFormat: "{{Caller}} performed {{RecentOps}} read/list operations on {{VaultName}} in the last hour (expected <= {{ExpectedOps}}, new caller: {{NewCaller}}) from {{CallerIPs}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT6H
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+      - AzureResource
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

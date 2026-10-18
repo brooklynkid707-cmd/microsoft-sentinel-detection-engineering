@@ -1,0 +1,94 @@
+id: f0b5af50-653d-42df-be21-519d23948339
+name: Windows - Suspicious service installed (7045 / 4697)
+description: |
+  Combines two views of service creation: Security 4697 ("A service was
+  installed in the system", needs the Security System Extension audit
+  subcategory) and System 7045 from the Service Control Manager, which AMA can
+  collect through a System-log DCR. The union is fuzzy so the rule still runs
+  when only one source is onboarded. Services whose binary path points to a
+  user-writable folder, invokes a scripting host, or carries a random-looking
+  8-16 character name (PsExec, Metasploit psexec and Cobalt Strike all do this)
+  are surfaced.
+severity: High
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+      - Event
+queryFrequency: PT30M
+queryPeriod: PT30M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1543
+  - T1543.003
+query: |
+  let SuspiciousPaths = dynamic([
+      "\\Temp\\", "\\AppData\\", "\\Users\\Public\\", "\\ProgramData\\", "\\Windows\\Tasks\\",
+      "\\Recycle", "powershell", "cmd.exe /c", "rundll32", "mshta", "regsvr32",
+      "ADMIN$", "\\\\127.0.0.1", "PSEXESVC", "COMSPEC"]);
+  union isfuzzy=true
+      (SecurityEvent
+       | where EventID == 4697
+       | project TimeGenerated, Computer, Account = SubjectUserName, Domain = SubjectDomainName,
+                 ServiceName, ServiceFileName, ServiceType, ServiceStartType,
+                 EventSource = "SecurityEvent 4697"),
+      (Event
+       | where Source == "Service Control Manager" and EventID == 7045
+       // 7045 is only available as rendered text; pull the fields out of it.
+       | extend ServiceName = extract(@"Service Name:\s*(.+?)\r?\n", 1, RenderedDescription),
+                ServiceFileName = extract(@"Service File Name:\s*(.+?)\r?\n", 1, RenderedDescription),
+                ServiceType = extract(@"Service Type:\s*(.+?)\r?\n", 1, RenderedDescription),
+                ServiceStartType = extract(@"Service Start Type:\s*(.+?)\r?\n", 1, RenderedDescription)
+       | project TimeGenerated, Computer, Account = UserName, Domain = "",
+                 ServiceName, ServiceFileName, ServiceType, ServiceStartType,
+                 EventSource = "Event 7045")
+  | where ServiceFileName has_any (SuspiciousPaths)
+      or ServiceName matches regex @"^[A-Za-z0-9]{8,16}$"
+  // Known-good: Defender platform updates and Windows Update medic services.
+  | where ServiceFileName !has "\\ProgramData\\Microsoft\\Windows Defender\\"
+  | where ServiceName !in~ ("WaaSMedicSvc", "UsoSvc", "MpKslDrv")
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: Account
+      - identifier: NTDomain
+        columnName: Domain
+  - entityType: File
+    fieldMappings:
+      - identifier: Name
+        columnName: ServiceFileName
+customDetails:
+  ServiceName: ServiceName
+  ServiceFileName: ServiceFileName
+  StartType: ServiceStartType
+  Source: EventSource
+alertDetailsOverride:
+  alertDisplayNameFormat: "Suspicious service {{ServiceName}} installed on {{Computer}}"
+  alertDescriptionFormat: "{{Account}} installed service {{ServiceName}} on {{Computer}} with binary path: {{ServiceFileName}} ({{EventSource}})."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

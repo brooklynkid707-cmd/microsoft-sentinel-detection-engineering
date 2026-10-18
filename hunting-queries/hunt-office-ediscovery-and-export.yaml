@@ -1,0 +1,42 @@
+id: 2c53e56c-f8ff-410e-a925-ab35f7d193bd
+name: Hunt - eDiscovery / content search created or exported
+description: |
+  Compliance search is a legitimate tool that also happens to be the most
+  efficient way to collect mail and documents from an entire tenant. This
+  hunt lists search creation, preview and export operations from the
+  SecurityComplianceCenter workload with who ran them and the query text.
+  Compare against the legal/HR request log; anything run by an account
+  outside that team is worth a conversation.
+requiredDataConnectors:
+  - connectorId: Office365
+    dataTypes:
+      - OfficeActivity (Exchange)
+tactics:
+  - Collection
+relevantTechniques:
+  - T1114.002
+  - T1213
+query: |
+  OfficeActivity
+  | where TimeGenerated > ago(30d)
+  | where OfficeWorkload == "SecurityComplianceCenter"
+  | where Operation in ("New-ComplianceSearch", "Start-ComplianceSearch", "New-ComplianceSearchAction",
+                        "SearchCreated", "SearchStarted", "SearchExported", "PreviewItemListed",
+                        "SearchResultsPurged", "CaseAdded")
+  | extend Params = parse_json(Parameters)
+  | mv-apply P = Params on (
+        where tostring(P.Name) in ("ContentMatchQuery", "ExchangeLocation", "SharePointLocation", "Action")
+        | summarize QueryDetails = make_bag(pack(tostring(P.Name), tostring(P.Value))))
+  | project TimeGenerated, Operation, UserId, ClientIP, OfficeObjectId, QueryDetails, ResultStatus
+  | sort by TimeGenerated desc
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ClientIP
+version: 1.0.0
+kind: hunting

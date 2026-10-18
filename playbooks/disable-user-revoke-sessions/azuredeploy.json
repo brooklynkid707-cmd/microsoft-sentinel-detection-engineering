@@ -1,0 +1,287 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "title": "Disable-User-Revoke-Sessions",
+    "description": "Sentinel incident trigger: for every Account entity, disable the user in Entra ID via Microsoft Graph, revoke all refresh tokens / sign-in sessions, then comment on the incident.",
+    "author": "JP Scirica"
+  },
+  "parameters": {
+    "PlaybookName": {
+      "type": "string",
+      "defaultValue": "Disable-User-Revoke-Sessions"
+    },
+    "ExcludedUPNs": {
+      "type": "string",
+      "defaultValue": "breakglass@example.com",
+      "metadata": {
+        "description": "Comma-separated UPNs that must never be disabled automatically (break-glass, service accounts)."
+      }
+    }
+  },
+  "variables": {
+    "SentinelConnectionName": "[concat('azuresentinel-', parameters('PlaybookName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Web/connections",
+      "apiVersion": "2016-06-01",
+      "name": "[variables('SentinelConnectionName')]",
+      "location": "[resourceGroup().location]",
+      "kind": "V1",
+      "properties": {
+        "displayName": "[variables('SentinelConnectionName')]",
+        "parameterValueType": "Alternative",
+        "api": {
+          "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Logic/workflows",
+      "apiVersion": "2019-05-01",
+      "name": "[parameters('PlaybookName')]",
+      "location": "[resourceGroup().location]",
+      "tags": {
+        "LogicAppsCategory": "security",
+        "hidden-SentinelTemplateName": "Disable-User-Revoke-Sessions",
+        "hidden-SentinelTemplateVersion": "1.0"
+      },
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]"
+      ],
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "$connections": {
+              "type": "Object",
+              "defaultValue": {}
+            },
+            "ExcludedUPNs": {
+              "type": "String"
+            }
+          },
+          "triggers": {
+            "Microsoft_Sentinel_incident": {
+              "type": "ApiConnectionWebhook",
+              "inputs": {
+                "body": {
+                  "callback_url": "@{listCallbackUrl()}"
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "path": "/incident-creation"
+              }
+            }
+          },
+          "actions": {
+            "Entities_-_Get_Accounts": {
+              "runAfter": {},
+              "type": "ApiConnection",
+              "inputs": {
+                "body": "@triggerBody()?['object']?['properties']?['relatedEntities']",
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/entities/account"
+              }
+            },
+            "Initialize_Results": {
+              "runAfter": {
+                "Entities_-_Get_Accounts": ["Succeeded"]
+              },
+              "type": "InitializeVariable",
+              "inputs": {
+                "variables": [
+                  {
+                    "name": "Results",
+                    "type": "array",
+                    "value": []
+                  }
+                ]
+              }
+            },
+            "For_each_Account": {
+              "runAfter": {
+                "Initialize_Results": ["Succeeded"]
+              },
+              "type": "Foreach",
+              "foreach": "@body('Entities_-_Get_Accounts')?['Accounts']",
+              "actions": {
+                "Compose_UPN": {
+                  "type": "Compose",
+                  "inputs": "@{coalesce(items('For_each_Account')?['Name'], '')}@@{coalesce(items('For_each_Account')?['UPNSuffix'], '')}"
+                },
+                "Not_excluded_and_has_UPNSuffix": {
+                  "runAfter": {
+                    "Compose_UPN": ["Succeeded"]
+                  },
+                  "type": "If",
+                  "expression": {
+                    "and": [
+                      {
+                        "not": {
+                          "contains": ["@toLower(parameters('ExcludedUPNs'))", "@toLower(outputs('Compose_UPN'))"]
+                        }
+                      },
+                      {
+                        "not": {
+                          "equals": ["@items('For_each_Account')?['UPNSuffix']", null]
+                        }
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Disable_user_in_Entra_ID": {
+                      "type": "Http",
+                      "inputs": {
+                        "method": "PATCH",
+                        "uri": "https://graph.microsoft.com/v1.0/users/@{encodeUriComponent(outputs('Compose_UPN'))}",
+                        "headers": {
+                          "Content-Type": "application/json"
+                        },
+                        "body": {
+                          "accountEnabled": false
+                        },
+                        "authentication": {
+                          "type": "ManagedServiceIdentity",
+                          "audience": "https://graph.microsoft.com"
+                        }
+                      }
+                    },
+                    "Revoke_sign-in_sessions": {
+                      "runAfter": {
+                        "Disable_user_in_Entra_ID": ["Succeeded"]
+                      },
+                      "type": "Http",
+                      "inputs": {
+                        "method": "POST",
+                        "uri": "https://graph.microsoft.com/v1.0/users/@{encodeUriComponent(outputs('Compose_UPN'))}/revokeSignInSessions",
+                        "authentication": {
+                          "type": "ManagedServiceIdentity",
+                          "audience": "https://graph.microsoft.com"
+                        }
+                      }
+                    },
+                    "Append_success": {
+                      "runAfter": {
+                        "Revoke_sign-in_sessions": ["Succeeded"]
+                      },
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "Results",
+                        "value": "@{outputs('Compose_UPN')}: disabled, sessions revoked"
+                      }
+                    },
+                    "Append_failure": {
+                      "runAfter": {
+                        "Revoke_sign-in_sessions": ["Failed", "TimedOut"],
+                        "Disable_user_in_Entra_ID": ["Failed", "TimedOut"]
+                      },
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "Results",
+                        "value": "@{outputs('Compose_UPN')}: FAILED (@{coalesce(actions('Disable_user_in_Entra_ID')?['status'], '')}/@{coalesce(actions('Revoke_sign-in_sessions')?['status'], '')})"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Append_skipped": {
+                        "type": "AppendToArrayVariable",
+                        "inputs": {
+                          "name": "Results",
+                          "value": "@{outputs('Compose_UPN')}: skipped (excluded or on-prem only account)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "Add_comment_to_incident": {
+              "runAfter": {
+                "For_each_Account": ["Succeeded", "Failed"]
+              },
+              "type": "ApiConnection",
+              "inputs": {
+                "body": {
+                  "incidentArmId": "@triggerBody()?['object']?['id']",
+                  "message": "<p>Playbook <b>Disable-User-Revoke-Sessions</b> results:<br/>@{join(variables('Results'), '<br/>')}</p>"
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/Incidents/Comment"
+              }
+            },
+            "Add_tag_to_incident": {
+              "runAfter": {
+                "Add_comment_to_incident": ["Succeeded"]
+              },
+              "type": "ApiConnection",
+              "inputs": {
+                "body": {
+                  "incidentArmId": "@triggerBody()?['object']?['id']",
+                  "tagsToAdd": {
+                    "TagsToAdd": [
+                      {"Tag": "user-contained"}
+                    ]
+                  }
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "method": "put",
+                "path": "/Incidents"
+              }
+            }
+          },
+          "outputs": {}
+        },
+        "parameters": {
+          "$connections": {
+            "value": {
+              "azuresentinel": {
+                "connectionId": "[resourceId('Microsoft.Web/connections', variables('SentinelConnectionName'))]",
+                "connectionName": "[variables('SentinelConnectionName')]",
+                "id": "[concat('/subscriptions/', subscription().subscriptionId, '/providers/Microsoft.Web/locations/', resourceGroup().location, '/managedApis/azuresentinel')]",
+                "connectionProperties": {
+                  "authentication": {
+                    "type": "ManagedServiceIdentity"
+                  }
+                }
+              }
+            }
+          },
+          "ExcludedUPNs": {
+            "value": "[parameters('ExcludedUPNs')]"
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "playbookPrincipalId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Logic/workflows', parameters('PlaybookName')), '2019-05-01', 'Full').identity.principalId]"
+    }
+  }
+}

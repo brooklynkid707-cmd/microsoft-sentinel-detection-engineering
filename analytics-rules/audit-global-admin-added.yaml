@@ -1,0 +1,99 @@
+id: 1343d087-9207-415f-8a2b-88cee31a8940
+name: Entra ID - User added to Global Administrator or other privileged directory role
+description: |
+  Watches AuditLogs for role-membership operations (direct assignment and PIM
+  activation) that land a user in a tier-0 directory role: Global
+  Administrator, Privileged Role Administrator, Privileged Authentication
+  Administrator, Security Administrator and a few others that can be used to
+  reach them. The role name lives inside TargetResources[].modifiedProperties
+  as "Role.DisplayName", which is why the query uses mv-apply twice. Every hit
+  should match a change ticket; PIM activations from the break-glass account
+  are the only expected exception.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - AuditLogs
+queryFrequency: PT30M
+queryPeriod: PT30M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1098
+  - T1098.003
+query: |
+  let PrivilegedRoles = dynamic([
+      "Global Administrator", "Company Administrator", "Privileged Role Administrator",
+      "Privileged Authentication Administrator", "Security Administrator",
+      "Exchange Administrator", "SharePoint Administrator", "Application Administrator",
+      "Cloud Application Administrator", "Conditional Access Administrator",
+      "Authentication Administrator", "Hybrid Identity Administrator",
+      "Intune Administrator", "Partner Tier2 Support", "Directory Synchronization Accounts"]);
+  AuditLogs
+  | where Category == "RoleManagement"
+  | where OperationName in ("Add member to role", "Add eligible member to role",
+                            "Add member to role in PIM requested (permanent)",
+                            "Add member to role completed (PIM activation)",
+                            "Add member to role outside of PIM (permanent)")
+  | where Result == "success"
+  | extend InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName),
+           InitiatedByApp = tostring(InitiatedBy.app.displayName),
+           InitiatorIp = tostring(InitiatedBy.user.ipAddress)
+  // Find the user that was added ...
+  | mv-apply TargetResource = TargetResources on (
+        where TargetResource.type == "User"
+        | extend TargetUser = tostring(TargetResource.userPrincipalName),
+                 TargetUserId = tostring(TargetResource.id),
+                 Props = TargetResource.modifiedProperties)
+  // ... and the role they were added to.
+  | mv-apply Prop = Props on (
+        where Prop.displayName == "Role.DisplayName"
+        | extend RoleName = trim('"', tostring(Prop.newValue)))
+  | where RoleName in~ (PrivilegedRoles)
+  | extend TargetAccountName = tostring(split(TargetUser, "@")[0]),
+           TargetUPNSuffix = tostring(split(TargetUser, "@")[1]),
+           Initiator = coalesce(InitiatedByUser, InitiatedByApp)
+  | project TimeGenerated, OperationName, RoleName, TargetUser, TargetAccountName, TargetUPNSuffix,
+            TargetUserId, Initiator, InitiatedByUser, InitiatedByApp, InitiatorIp, CorrelationId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: TargetAccountName
+      - identifier: UPNSuffix
+        columnName: TargetUPNSuffix
+      - identifier: AadUserId
+        columnName: TargetUserId
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: InitiatedByUser
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: InitiatorIp
+customDetails:
+  Role: RoleName
+  Operation: OperationName
+  Initiator: Initiator
+  CorrelationId: CorrelationId
+alertDetailsOverride:
+  alertDisplayNameFormat: "{{TargetUser}} added to {{RoleName}} by {{Initiator}}"
+  alertDescriptionFormat: "{{Initiator}} performed '{{OperationName}}' granting {{RoleName}} to {{TargetUser}} from {{InitiatorIp}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: false
+    reopenClosedIncident: false
+    lookbackDuration: PT5H
+    matchingMethod: AllEntities
+    groupByEntities: []
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

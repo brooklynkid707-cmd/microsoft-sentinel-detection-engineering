@@ -1,0 +1,14 @@
+id: 7b8f3c1a-1111-4e2d-9a3b-0c1d2e3f4a5b
+name: Missing fields rule
+description: No query, no tactics, no entity mappings.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+version: 1.0.0
+kind: Scheduled

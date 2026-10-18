@@ -1,0 +1,28 @@
+id: 7b8f3c1a-4444-4e2d-9a3b-0c1d2e3f4a5b
+name: Bad KQL rule
+description: Unbalanced parenthesis, search operator, contains on a tokenised column, ago beyond period.
+severity: Low
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT2H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+relevantTechniques:
+  - T1059
+query: |
+  search "powershell"
+  | where TimeGenerated > ago(7d) | where CommandLine contains "mimikatz"
+  | where (EventID == 4688
+  | project TimeGenerated, Computer, CommandLine
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+version: 1.0.0
+kind: Scheduled

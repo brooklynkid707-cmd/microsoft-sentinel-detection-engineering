@@ -1,0 +1,120 @@
+name: validate-and-deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # OIDC federated login to Azure (no client secret stored)
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  validate:
+    name: Validate rules, lint KQL, run tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Schema-validate every rule
+        run: python tools/validate_rules.py analytics-rules hunting-queries
+
+      - name: Lint KQL (warnings fail the build on PRs)
+        run: python tools/kql_lint.py analytics-rules hunting-queries --strict
+
+      - name: Regenerate sample data and run the simulator
+        run: |
+          python scripts/generate_sample_data.py --out samples
+          python tools/simulate.py --samples samples --rules analytics-rules
+
+      - name: Convert YAML -> ARM / Bicep arrays
+        run: |
+          python tools/yaml_to_arm.py --rules analytics-rules \
+            --out deploy/generated/analytics-rules.json \
+            --bicep-array deploy/generated/rules-array.json \
+            --hunting hunting-queries --hunting-array deploy/generated/hunting-array.json
+
+      - name: Fail if generated files are stale in git
+        run: |
+          git diff --exit-code -- deploy/generated || {
+            echo "::error::deploy/generated is out of date. Run 'make convert' and commit."; exit 1; }
+
+      - name: ATT&CK coverage report
+        run: |
+          python tools/attack_coverage.py --rules analytics-rules --hunting hunting-queries \
+            --markdown docs/ATTACK-COVERAGE.md --navigator docs/navigator-layer.json
+          git diff --exit-code -- docs/ATTACK-COVERAGE.md docs/navigator-layer.json || {
+            echo "::error::docs/ATTACK-COVERAGE.md is out of date. Run 'make coverage' and commit."; exit 1; }
+
+      - name: pytest
+        run: python -m pytest -q
+
+      - name: Bicep build (syntax + API validation, no Azure login needed)
+        run: |
+          az bicep install
+          az bicep build --file deploy/main.bicep --stdout > /dev/null
+          az bicep build --file deploy/entra-diagnostics.bicep --stdout > /dev/null
+
+      - name: Upload generated artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          path: |
+            deploy/generated/
+            docs/ATTACK-COVERAGE.md
+            docs/navigator-layer.json
+
+  deploy:
+    name: Deploy to Sentinel workspace
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The 'sentinel-prod' environment holds the secrets below and can require a reviewer.
+    environment: sentinel-prod
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: What-if
+        run: |
+          az deployment group what-if \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --template-file deploy/main.bicep \
+            --parameters workspaceName="${{ secrets.SENTINEL_WORKSPACE_NAME }}" \
+                         deployDcr=true deployEntraConnector=true \
+                         deployAnalyticsRules=true deployHuntingQueries=true
+
+      - name: Deploy
+        run: |
+          az deployment group create \
+            --name "sentinel-rules-${{ github.sha }}" \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+            --template-file deploy/main.bicep \
+            --parameters workspaceName="${{ secrets.SENTINEL_WORKSPACE_NAME }}" \
+                         deployDcr=true deployEntraConnector=true \
+                         deployAnalyticsRules=true deployHuntingQueries=true
+
+      - name: Summarise
+        run: |
+          echo "### Sentinel deployment" >> "$GITHUB_STEP_SUMMARY"
+          az deployment group show -g "${{ secrets.AZURE_RESOURCE_GROUP }}" -n "sentinel-rules-${{ github.sha }}" \
+            --query "properties.outputs" -o yaml >> "$GITHUB_STEP_SUMMARY"

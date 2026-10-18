@@ -1,0 +1,26 @@
+id: not-a-uuid
+name: Bad enums rule
+description: Invalid uuid, severity, operator and technique format.
+severity: Critical
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: greaterthan
+triggerThreshold: -1
+tactics:
+  - Credential Access
+relevantTechniques:
+  - 1110
+  - T11
+query: |
+  SecurityEvent | where EventID == 4625
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IpAddress
+version: v1
+kind: Scheduled

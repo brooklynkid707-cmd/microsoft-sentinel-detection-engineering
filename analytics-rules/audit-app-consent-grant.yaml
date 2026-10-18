@@ -1,0 +1,95 @@
+id: 7060c0d8-74d9-47ea-9d20-ea4b3be3cee7
+name: Entra ID - OAuth application granted high-risk permissions (consent grant)
+description: |
+  Illicit consent grants let an attacker read mail and files through an OAuth
+  application without ever touching the victim's password, and they survive a
+  password reset. This rule flags consent operations where the granted scopes
+  include mailbox, file, directory-write or offline_access permissions, or
+  where consent was given tenant-wide by an administrator. The permission
+  list is stored as a JSON string inside modifiedProperties, so the query
+  matches on the scope names directly. Recently added first-party Microsoft
+  apps are excluded by publisher check in the tuning guide.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - AuditLogs
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - CredentialAccess
+relevantTechniques:
+  - T1098.003
+  - T1528
+query: |
+  let HighRiskScopes = dynamic([
+      "Mail.Read", "Mail.ReadWrite", "Mail.Send", "MailboxSettings.ReadWrite",
+      "Files.Read.All", "Files.ReadWrite.All", "Sites.Read.All", "Sites.ReadWrite.All",
+      "Directory.ReadWrite.All", "User.ReadWrite.All", "Group.ReadWrite.All",
+      "RoleManagement.ReadWrite.Directory", "Application.ReadWrite.All",
+      "offline_access", "full_access_as_app", "EWS.AccessAsUser.All"]);
+  AuditLogs
+  | where OperationName in ("Consent to application", "Add OAuth2PermissionGrant",
+                            "Add delegated permission grant",
+                            "Add app role assignment to service principal",
+                            "Add app role assignment grant to user")
+  | where Result == "success"
+  | extend InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName),
+           InitiatedByApp = tostring(InitiatedBy.app.displayName),
+           InitiatorIp = tostring(InitiatedBy.user.ipAddress)
+  | mv-expand TargetResource = TargetResources
+  | extend AppName = tostring(TargetResource.displayName),
+           AppObjectId = tostring(TargetResource.id),
+           Props = tostring(TargetResource.modifiedProperties)
+  | extend AdminConsent = (Props has "ConsentAction.Permissions" and Props has "AdminConsent")
+                          or Props has '\"IsAdminConsent\",\"newValue\":\"True\"'
+  | extend GrantedScopes = extract_all(@"(Mail\.\w+(?:\.\w+)?|Files\.\w+(?:\.\w+)?|Sites\.\w+(?:\.\w+)?|Directory\.\w+(?:\.\w+)?|User\.\w+(?:\.\w+)?|Group\.\w+(?:\.\w+)?|RoleManagement\.[\w.]+|Application\.\w+(?:\.\w+)?|offline_access|full_access_as_app|EWS\.AccessAsUser\.All)", Props)
+  | where Props has_any (HighRiskScopes) or AdminConsent == true
+  | extend Initiator = coalesce(InitiatedByUser, InitiatedByApp),
+           InitiatorAccountName = tostring(split(InitiatedByUser, "@")[0]),
+           InitiatorUPNSuffix = tostring(split(InitiatedByUser, "@")[1])
+  | project TimeGenerated, OperationName, AppName, AppObjectId, AdminConsent, GrantedScopes,
+            Initiator, InitiatedByUser, InitiatorAccountName, InitiatorUPNSuffix, InitiatorIp, CorrelationId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: InitiatorAccountName
+      - identifier: UPNSuffix
+        columnName: InitiatorUPNSuffix
+  - entityType: CloudApplication
+    fieldMappings:
+      - identifier: Name
+        columnName: AppName
+      - identifier: AppId
+        columnName: AppObjectId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: InitiatorIp
+customDetails:
+  Operation: OperationName
+  Application: AppName
+  AdminConsent: AdminConsent
+  GrantedScopes: GrantedScopes
+alertDetailsOverride:
+  alertDisplayNameFormat: "High-risk consent to {{AppName}} by {{Initiator}}"
+  alertDescriptionFormat: "{{Initiator}} granted {{AppName}} the permissions {{GrantedScopes}} (admin consent: {{AdminConsent}}) from {{InitiatorIp}}."
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - CloudApplication
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

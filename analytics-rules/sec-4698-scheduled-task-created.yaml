@@ -1,0 +1,85 @@
+id: 05385f1e-074c-4a41-a973-0a0fd107d7ed
+name: Windows - Scheduled task created with suspicious action (4698)
+description: |
+  Event ID 4698 includes the full task XML (TaskContent). This rule flags new
+  tasks whose action runs a scripting host, lives in a user-writable directory
+  or pulls content from the network. Scheduled tasks are a favourite
+  persistence mechanism because they survive reboots and run as SYSTEM when
+  created by an administrator. Tasks created by machine accounts (ending in $)
+  are excluded; Windows and Defender create many of these routinely.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: WindowsSecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: PT1H
+queryPeriod: PT1H
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - Execution
+relevantTechniques:
+  - T1053
+  - T1053.005
+query: |
+  let SuspiciousActions = dynamic([
+      "powershell", "pwsh", "cmd.exe", "wscript", "cscript", "mshta", "rundll32",
+      "regsvr32", "certutil", "bitsadmin", "curl", "wget", "msiexec",
+      "\\Users\\", "\\Temp\\", "\\AppData\\", "\\ProgramData\\", "\\Public\\",
+      "http://", "https://", ".vbs", ".js", ".hta", ".bat"]);
+  SecurityEvent
+  | where EventID == 4698
+  | where SubjectUserName !endswith "$"
+  // TaskContent is the task definition XML; pull the <Command> and <Arguments>
+  // elements so the analyst sees the action without reading the whole blob.
+  | extend TaskCommand = extract(@"<Command>(.*?)</Command>", 1, TaskContent),
+           TaskArguments = extract(@"<Arguments>(.*?)</Arguments>", 1, TaskContent),
+           RunAsUser = extract(@"<UserId>(.*?)</UserId>", 1, TaskContent)
+  | extend TaskAction = strcat(TaskCommand, " ", TaskArguments)
+  | where TaskAction has_any (SuspiciousActions)
+  // Exclusions for well-known Microsoft maintenance tasks.
+  | where TaskName !startswith @"\Microsoft\Windows\"
+  | project TimeGenerated, Computer, SubjectUserName, SubjectDomainName, TaskName,
+            TaskCommand, TaskArguments, RunAsUser, TaskContent
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: SubjectUserName
+      - identifier: NTDomain
+        columnName: SubjectDomainName
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: TaskArguments
+customDetails:
+  TaskName: TaskName
+  TaskCommand: TaskCommand
+  TaskArguments: TaskArguments
+  RunAsUser: RunAsUser
+alertDetailsOverride:
+  alertDisplayNameFormat: "Suspicious scheduled task {{TaskName}} on {{Computer}}"
+  alertDescriptionFormat: "{{SubjectUserName}} created task {{TaskName}} on {{Computer}} running: {{TaskCommand}} {{TaskArguments}}"
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled

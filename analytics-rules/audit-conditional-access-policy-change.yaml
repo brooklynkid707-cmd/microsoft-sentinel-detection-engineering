@@ -1,0 +1,85 @@
+id: 0dc6e9ed-4784-4383-a4b3-d118cefab4dc
+name: Entra ID - Conditional Access policy created, modified or deleted
+description: |
+  Conditional Access is the control plane for MFA, device compliance and
+  legacy-auth blocking. An attacker with a privileged token who disables or
+  deletes a policy removes those controls for everyone, so every change is
+  alerted on and tagged as high severity when the policy state moved to
+  "disabled" or the policy was deleted. Changes made by the IdP automation
+  service principal during a Terraform/Graph pipeline run can be excluded by
+  app display name once that pipeline is in place.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - AuditLogs
+queryFrequency: PT30M
+queryPeriod: PT30M
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+  - Persistence
+relevantTechniques:
+  - T1556
+  - T1562.001
+query: |
+  AuditLogs
+  | where Category == "Policy"
+  | where OperationName in ("Add conditional access policy",
+                            "Update conditional access policy",
+                            "Delete conditional access policy")
+  | where Result == "success"
+  | extend InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName),
+           InitiatedByApp = tostring(InitiatedBy.app.displayName),
+           InitiatorIp = tostring(InitiatedBy.user.ipAddress)
+  | mv-expand TargetResource = TargetResources
+  | extend PolicyName = tostring(TargetResource.displayName),
+           PolicyId = tostring(TargetResource.id),
+           Changes = tostring(TargetResource.modifiedProperties)
+  // The new policy JSON is embedded as a string; a simple term match is enough
+  // to tell whether the policy ended up disabled.
+  | extend PolicyDisabled = Changes has '\"state\":\"disabled\"' or OperationName == "Delete conditional access policy"
+  | extend Severity = iff(PolicyDisabled, "High", "Medium")
+  | extend Initiator = coalesce(InitiatedByUser, InitiatedByApp),
+           InitiatorAccountName = tostring(split(InitiatedByUser, "@")[0]),
+           InitiatorUPNSuffix = tostring(split(InitiatedByUser, "@")[1])
+  | project TimeGenerated, OperationName, PolicyName, PolicyId, PolicyDisabled, Severity,
+            Initiator, InitiatedByUser, InitiatorAccountName, InitiatorUPNSuffix, InitiatedByApp,
+            InitiatorIp, CorrelationId, Changes
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: InitiatorAccountName
+      - identifier: UPNSuffix
+        columnName: InitiatorUPNSuffix
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: InitiatorIp
+customDetails:
+  Operation: OperationName
+  Policy: PolicyName
+  PolicyId: PolicyId
+  PolicyDisabled: PolicyDisabled
+  InitiatedByApp: InitiatedByApp
+alertDetailsOverride:
+  alertDisplayNameFormat: "Conditional Access change: {{OperationName}} - {{PolicyName}} by {{Initiator}}"
+  alertDescriptionFormat: "{{Initiator}} performed '{{OperationName}}' on Conditional Access policy '{{PolicyName}}' from {{InitiatorIp}}. Policy disabled or deleted: {{PolicyDisabled}}."
+  alertSeverityColumnName: Severity
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: PT1H
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+    groupByAlertDetails: []
+    groupByCustomDetails: []
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+version: 1.0.0
+kind: Scheduled
