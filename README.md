@@ -1,3 +1,5 @@
+![Microsoft Sentinel Detection Engineering](docs/images/cover.png)
+
 # Microsoft Sentinel Detection Engineering
 
 Detection-engineering-as-code for Microsoft Sentinel: 28 scheduled analytics rules and 12 hunting queries in the Azure-Sentinel YAML schema, validated, linted, simulated and converted to ARM by Python tooling, deployed with Bicep from GitHub Actions, backed by a SOC workbook, three SOAR playbooks and an ATT&CK coverage map.
